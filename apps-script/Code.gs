@@ -1,0 +1,259 @@
+// ============================================
+// วางโค้ดทั้งหมดนี้ใน Extensions > Apps Script ของ Google Sheet
+// แล้ว Deploy เป็น Web App (Execute as: Me, Access: Anyone)
+// ทุกครั้งที่แก้โค้ดนี้ ต้องไปที่ Deploy > Manage deployments > แก้ไข (ไอคอนดินสอ)
+// แล้วเลือก Version: New version ถึงจะมีผลจริงบน URL เดิม
+// ============================================
+
+// ---------- ส่วนที่ 1: ตั้งค่า (แก้ตรงนี้ได้เลยแม้ไม่มีความรู้เขียนโค้ด) ----------
+
+// รายชื่อ IP ที่ถูกแบน (บัญชีดำ) — ใส่ IP เป็นข้อความในเครื่องหมาย "" คั่นด้วย comma
+// ตัวอย่าง: ถ้าจะแบน IP 123.45.67.89 ให้พิมพ์ "123.45.67.89" ต่อจากอันล่าสุด
+var BLOCKED_IPS = [
+  //ip
+];
+
+// ต้องรอกี่วินาที ก่อนที่ IP เดิมจะบันทึกซ้ำได้อีกครั้ง (กันสแปม)
+var RATE_LIMIT_SECONDS = 30;
+
+// รหัสผ่านสำหรับเข้าสู่ระบบแอดมิน — เปลี่ยนเป็นรหัสของคุณเองก่อนใช้งานจริง
+// ห้ามบอกรหัสนี้กับใคร เพราะใครก็ตามที่รู้รหัสนี้จะดูสถิติผู้เข้าใช้งานและแก้ไขเนื้อหาวิชาได้
+var ADMIN_PASSWORD = "เปลี่ยนรหัสผ่านนี้ก่อนใช้งานจริง";
+
+
+// ---------- ส่วนที่ 2: ตัวรับข้อมูลจากเว็บ ----------
+
+function doPost(e) {
+  var data = JSON.parse(e.postData.contents);
+  var action = data.action;
+
+  if (action === "admin_login") return handleAdminLogin_(data);
+  if (action === "get_logs") return handleGetLogs_(data);
+  if (action === "get_subjects") return handleGetSubjects_(data);
+  if (action === "save_subject") return handleSaveSubject_(data);
+  if (action === "delete_subject") return handleDeleteSubject_(data);
+
+  // ไม่มี action หรือ action ไม่รู้จัก = คำขอตรวจสอบชื่อ/IP แบบเดิม (จากหน้าแรกของเว็บ)
+  return handleVerify_(data);
+}
+
+function doGet(e) {
+  return ContentService.createTextOutput("Apps Script is running.");
+}
+
+
+// ---------- ส่วนที่ 3: ตรวจสอบชื่อ/IP ก่อนเข้าเว็บ (ของเดิม ไม่ได้แก้ logic) ----------
+
+function handleVerify_(data) {
+  var sheet = getLogSheet_();
+  var name = data.name || "ไม่ระบุ";
+  var ip = data.ip || "ไม่ทราบ IP";
+
+  // เช็คข้อ 1: IP นี้อยู่ในบัญชีดำหรือไม่
+  if (BLOCKED_IPS.indexOf(ip) !== -1) {
+    return jsonResponse_({ status: "blocked", message: "IP นี้ถูกระงับการใช้งาน" });
+  }
+
+  // เช็คข้อ 2: IP นี้เพิ่งบันทึกไปเมื่อไม่นานมานี้หรือไม่ (กันสแปม)
+  if (isRateLimited(ip)) {
+    return jsonResponse_({ status: "rate_limited", message: "กรุณารอสักครู่ก่อนลองใหม่" });
+  }
+
+  // ผ่านทุกเงื่อนไข → บันทึกลงชีท
+  var timestamp = new Date();
+  sheet.appendRow([name, ip, timestamp]);
+
+  return jsonResponse_({ status: "success" });
+}
+
+// ใช้ CacheService (หน่วยความจำชั่วคราวของ Apps Script) แทนการอ่านทั้งชีท Logs ทุกครั้ง
+// เดิมโค้ดนี้เรียก sheet.getRange(1, 1, lastRow, 3).getValues() ทุกครั้งที่มีคนเข้าเว็บ
+// ซึ่งยิ่งชีท Logs มีแถวสะสมมากขึ้นเรื่อยๆ (ทุกครั้งที่มีคนเข้าเว็บจะถูกบันทึกเพิ่ม ไม่เคยลบ)
+// การอ่านทั้งชีทก็จะยิ่งช้าลงเรื่อยๆ จนบางครั้งเกิน timeout ทำให้เว็บขึ้น "เกิดข้อผิดพลาดในการเชื่อมต่อ"
+// CacheService เก็บแค่ ip -> timestamp ล่าสุด ไว้ในหน่วยความจำ เช็คได้แทบจะทันที ไม่ต้องอ่านชีทเลย
+function isRateLimited(ip) {
+  var cache = CacheService.getScriptCache();
+  var key = "lastvisit_" + ip;
+  if (cache.get(key)) return true;
+  cache.put(key, "1", RATE_LIMIT_SECONDS);
+  return false;
+}
+
+
+// ---------- ส่วนที่ 4: ระบบแอดมิน ----------
+
+function handleAdminLogin_(data) {
+  if (isValidAdminPassword_(data.password)) {
+    return jsonResponse_({ status: "ok" });
+  }
+  return jsonResponse_({ status: "invalid", message: "รหัสผ่านไม่ถูกต้อง" });
+}
+
+// คืนสถิติผู้เข้าใช้งานล่าสุด (สูงสุด 200 แถว) ให้เฉพาะแอดมินที่ใส่รหัสถูก
+function handleGetLogs_(data) {
+  if (!isValidAdminPassword_(data.password)) {
+    return jsonResponse_({ status: "invalid", message: "รหัสผ่านไม่ถูกต้อง" });
+  }
+
+  var sheet = getLogSheet_();
+  var lastRow = sheet.getLastRow();
+  var logs = [];
+
+  if (lastRow >= 1) {
+    var values = sheet.getRange(1, 1, lastRow, 3).getValues();
+    for (var i = values.length - 1; i >= 0; i--) {
+      logs.push({
+        name: String(values[i][0]),
+        ip: String(values[i][1]),
+        timestamp: new Date(values[i][2]).toISOString()
+      });
+    }
+  }
+
+  logs = logs.slice(0, 200);
+  return jsonResponse_({ status: "ok", logs: logs });
+}
+
+
+// ---------- ส่วนที่ 5: จัดการข้อมูลวิชา (เก็บในชีทชื่อ "Subjects") ----------
+
+// ใครก็เข้าดูได้ (หน้าเว็บหลักต้องใช้ข้อมูลนี้แสดงผลให้ทุกคน) ไม่ต้องใช้รหัสผ่าน
+function handleGetSubjects_(data) {
+  var sheet = getSubjectsSheet_();
+  var lastRow = sheet.getLastRow();
+  var subjects = [];
+
+  if (lastRow >= 2) {
+    var values = sheet.getRange(2, 1, lastRow - 1, 11).getValues();
+    for (var i = 0; i < values.length; i++) {
+      var row = values[i];
+      if (!row[0]) continue; // ข้ามแถวว่าง
+
+      subjects.push({
+        id: String(row[0]),
+        title: String(row[1]),
+        icon: String(row[2]),
+        color: String(row[3]),
+        description: String(row[4]),
+        content: safeParseJson_(row[5], []),
+        clips: safeParseJson_(row[6], []),
+        files: safeParseJson_(row[7], []),
+        examTips: safeParseJson_(row[8], []),
+        term: String(row[10] || "") // คอลัมน์ที่ 11 (K) = หมวดหมู่ ปี/เทอม เช่น "1-1" = ปี 1 เทอม 1
+      });
+    }
+  }
+
+  return jsonResponse_({ status: "ok", subjects: subjects });
+}
+
+// เพิ่มวิชาใหม่ หรือแก้ไขวิชาเดิม (ถ้า id ซ้ำ = แก้ไขแถวเดิม) ต้องใส่รหัสแอดมิน
+function handleSaveSubject_(data) {
+  if (!isValidAdminPassword_(data.password)) {
+    return jsonResponse_({ status: "invalid", message: "รหัสผ่านไม่ถูกต้อง" });
+  }
+
+  var subject = data.subject;
+  if (!subject || !subject.id || !subject.title) {
+    return jsonResponse_({ status: "error", message: "ข้อมูลวิชาไม่ครบ (ต้องมี id และ title)" });
+  }
+
+  var sheet = getSubjectsSheet_();
+  var lastRow = sheet.getLastRow();
+  var rowIndex = -1;
+
+  if (lastRow >= 2) {
+    var ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+    for (var i = 0; i < ids.length; i++) {
+      if (String(ids[i][0]) === String(subject.id)) {
+        rowIndex = i + 2; // +2 เพราะแถวข้อมูลเริ่มที่แถว 2 (แถว 1 คือ header)
+        break;
+      }
+    }
+  }
+
+  var rowValues = [
+    subject.id,
+    subject.title || "",
+    subject.icon || "",
+    subject.color || "",
+    subject.description || "",
+    JSON.stringify(subject.content || []),
+    JSON.stringify(subject.clips || []),
+    JSON.stringify(subject.files || []),
+    JSON.stringify(subject.examTips || []),
+    new Date(),
+    subject.term || "" // หมวดหมู่ ปี/เทอม เช่น "1-1" = ปี 1 เทอม 1 (ดู assets/js/terms.js)
+  ];
+
+  if (rowIndex === -1) {
+    sheet.appendRow(rowValues);
+  } else {
+    sheet.getRange(rowIndex, 1, 1, rowValues.length).setValues([rowValues]);
+  }
+
+  return jsonResponse_({ status: "ok" });
+}
+
+// ลบวิชาตาม id ต้องใส่รหัสแอดมิน
+function handleDeleteSubject_(data) {
+  if (!isValidAdminPassword_(data.password)) {
+    return jsonResponse_({ status: "invalid", message: "รหัสผ่านไม่ถูกต้อง" });
+  }
+
+  var id = data.id;
+  var sheet = getSubjectsSheet_();
+  var lastRow = sheet.getLastRow();
+
+  if (lastRow >= 2) {
+    var ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+    for (var i = 0; i < ids.length; i++) {
+      if (String(ids[i][0]) === String(id)) {
+        sheet.deleteRow(i + 2);
+        break;
+      }
+    }
+  }
+
+  return jsonResponse_({ status: "ok" });
+}
+
+
+// ---------- ส่วนที่ 6: ฟังก์ชันช่วยเหลือทั่วไป ----------
+
+function jsonResponse_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function isValidAdminPassword_(password) {
+  return typeof password === "string" && password.length > 0 && password === ADMIN_PASSWORD;
+}
+
+// ใช้ชีทแรกสุด (ตำแหน่งที่ 1) เป็นชีทบันทึก log เสมอ แทนการใช้ getActiveSheet()
+// เพราะตอนนี้สเปรดชีทมีหลายแท็บ (Logs + Subjects) การใช้ getActiveSheet() อาจสลับไปบันทึก
+// ผิดชีทได้ถ้ามีคนเปิดดูแท็บ Subjects ค้างไว้ตอนมีคนเข้าเว็บพอดี
+function getLogSheet_() {
+  return SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+}
+
+// หาแท็บชื่อ "Subjects" ถ้ายังไม่มีให้สร้างใหม่พร้อมหัวตาราง
+function getSubjectsSheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName("Subjects");
+  if (!sheet) {
+    sheet = ss.insertSheet("Subjects");
+    sheet.appendRow(["id", "title", "icon", "color", "description", "content", "clips", "files", "examTips", "updatedAt", "term"]);
+  }
+  return sheet;
+}
+
+function safeParseJson_(text, fallback) {
+  try {
+    if (!text) return fallback;
+    return JSON.parse(text);
+  } catch (err) {
+    return fallback;
+  }
+}

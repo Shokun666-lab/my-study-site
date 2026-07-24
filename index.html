@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เข้าสู่เว็บไซต์เก็บข้อมูลการเรียน</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <div class="gate-wrapper">
+    <div class="gate-card">
+      <h1>📚 เว็บไซต์เก็บข้อมูลการเรียน</h1>
+      <p class="subtitle">กรุณากรอกชื่อของคุณก่อนเข้าใช้งานเว็บไซต์</p>
+
+      <form id="gate-form" class="gate-form" autocomplete="off">
+        <input
+          type="text"
+          id="name-input"
+          name="name"
+          placeholder="ชื่อ - นามสกุล"
+          maxlength="100"
+          required
+        >
+        <button type="submit" id="submit-btn">เข้าสู่เว็บไซต์</button>
+      </form>
+
+      <div id="status-message" class="status-message" role="status" aria-live="polite"></div>
+
+      <a href="admin.html" class="empty-note" style="display: inline-block; margin-top: 20px; text-decoration: none;">สำหรับแอดมิน</a>
+    </div>
+  </div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/gate.js"></script>
+</body>
+</html>

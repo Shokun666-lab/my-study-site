@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เข้าสู่ระบบแอดมิน</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <div class="gate-wrapper">
+    <div class="gate-card">
+      <h1>🔐 เข้าสู่ระบบแอดมิน</h1>
+      <p class="subtitle">กรอกรหัสผ่านแอดมินเพื่อจัดการเนื้อหาและดูสถิติผู้เข้าใช้งาน</p>
+
+      <form id="admin-login-form" class="gate-form" autocomplete="off">
+        <input
+          type="password"
+          id="password-input"
+          name="password"
+          placeholder="รหัสผ่านแอดมิน"
+          required
+        >
+        <button type="submit" id="submit-btn">เข้าสู่ระบบ</button>
+      </form>
+
+      <div id="status-message" class="status-message" role="status" aria-live="polite"></div>
+
+      <a href="index.html" class="back-link" style="margin-top: 8px;">← กลับไปหน้าแรก</a>
+    </div>
+  </div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/admin-login.js"></script>
+</body>
+</html>

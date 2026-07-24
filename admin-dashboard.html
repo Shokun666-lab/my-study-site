@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>แผงควบคุมแอดมิน - เว็บไซต์เก็บข้อมูลการเรียน</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/admin-guard.js"></script>
+</head>
+<body>
+  <header class="page-header">
+    <div class="brand">📚 แผงควบคุมแอดมิน</div>
+    <div class="user-info">
+      <span id="admin-badge" class="admin-badge" style="display:none">แอดมิน</span>
+      <a href="home.html" class="admin-link">ดูหน้าเว็บ</a>
+      <span id="greeting"></span>
+      <a href="#" id="logout-link" class="logout-link">ออกจากระบบ</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="home-intro">
+      <h1>แผงควบคุมแอดมิน</h1>
+      <p>ดูสถิติผู้เข้าใช้งาน และจัดการเนื้อหารายวิชาทั้งหมด</p>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="stats">📊 สถิติผู้เข้าใช้งาน</button>
+      <button type="button" class="tab-btn" data-tab="subjects">📚 จัดการวิชา</button>
+    </div>
+
+    <section id="tab-stats" class="tab-panel">
+      <div class="section">
+        <div class="section-header-row">
+          <h2>สถิติผู้เข้าใช้งานล่าสุด (สูงสุด 200 รายการ)</h2>
+          <button type="button" id="refresh-logs-btn" class="btn-secondary">รีเฟรช</button>
+        </div>
+        <div id="logs-container"><p class="empty-note">กำลังโหลด...</p></div>
+      </div>
+    </section>
+
+    <section id="tab-subjects" class="tab-panel" style="display:none">
+      <div class="section">
+        <div class="section-header-row">
+          <h2>รายวิชาทั้งหมด</h2>
+          <button type="button" id="add-subject-btn" class="btn-primary">+ เพิ่มวิชาใหม่</button>
+        </div>
+        <div id="subjects-list-container"><p class="empty-note">กำลังโหลด...</p></div>
+      </div>
+
+      <div class="section" id="subject-form-section" style="display:none">
+        <h2 id="subject-form-title">เพิ่มวิชาใหม่</h2>
+        <form id="subject-form">
+          <label>รหัสวิชา (id) — ใช้ตัวอักษรอังกฤษ/ตัวเลข/ขีดกลาง ห้ามซ้ำกับวิชาอื่น
+            <input type="text" id="field-id" placeholder="เช่น new-subject" required>
+          </label>
+          <label>ชื่อวิชา
+            <input type="text" id="field-title" required>
+          </label>
+          <label>ไอคอน (พิมพ์ emoji เช่น 📘)
+            <input type="text" id="field-icon" maxlength="4">
+          </label>
+          <label>สีขอบการ์ดในหน้ารายวิชา
+            <input type="color" id="field-color" value="#3d5a80">
+          </label>
+          <label>คำอธิบายสั้นๆ
+            <textarea id="field-description" rows="2"></textarea>
+          </label>
+          <label>หมวดหมู่ ปี/เทอม
+            <select id="field-term"></select>
+          </label>
+
+          <div class="form-group-block">
+            <h3>📖 เนื้อหา</h3>
+            <div id="content-rows"></div>
+            <button type="button" class="btn-add-row" data-add="content">+ เพิ่มหัวข้อเนื้อหา</button>
+          </div>
+
+          <div class="form-group-block">
+            <h3>🎬 คลิปวิดีโอ</h3>
+            <div id="clips-rows"></div>
+            <button type="button" class="btn-add-row" data-add="clips">+ เพิ่มคลิป</button>
+          </div>
+
+          <div class="form-group-block">
+            <h3>📁 ไฟล์เอกสาร</h3>
+            <div id="files-rows"></div>
+            <button type="button" class="btn-add-row" data-add="files">+ เพิ่มไฟล์</button>
+          </div>
+
+          <div class="form-group-block">
+            <h3>✅ คำแนะนำข้อสอบ</h3>
+            <div id="tips-rows"></div>
+            <button type="button" class="btn-add-row" data-add="tips">+ เพิ่มคำแนะนำ</button>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">บันทึก</button>
+            <button type="button" id="cancel-form-btn" class="btn-secondary">ยกเลิก</button>
+          </div>
+          <div id="form-status" class="status-message"></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="assets/js/session-ui.js"></script>
+  <script src="assets/js/terms.js"></script>
+  <script src="assets/js/subjects-data.js"></script>
+  <script src="assets/js/subjects-loader.js"></script>
+  <script src="assets/js/admin-dashboard.js"></script>
+</body>
+</html>

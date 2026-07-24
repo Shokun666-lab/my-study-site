@@ -45,7 +45,9 @@
       // (Apps Script ไม่มี session ฝั่งเซิร์ฟเวอร์ จึงต้องส่งรหัสซ้ำทุกครั้งที่เรียก endpoint แอดมิน)
       sessionStorage.setItem(CONFIG.SESSION_KEY_ADMIN, '1');
       sessionStorage.setItem(CONFIG.SESSION_KEY_ADMIN_PASSWORD, password);
-      sessionStorage.setItem(CONFIG.SESSION_KEY_VERIFIED, '1');
+      // SESSION_KEY_VERIFIED ใช้ localStorage (ดู guard.js) เพราะต้องคงอยู่ข้ามแท็บที่เปิดด้วย
+      // target="_blank" rel="noopener" ได้ด้วย ไม่งั้นแอดมินเองก็จะโดนเด้งไปหน้ากรอกชื่อเวลากดลิงก์ไฟล์/คลิป
+      localStorage.setItem(CONFIG.SESSION_KEY_VERIFIED, '1');
       window.location.href = 'admin-dashboard.html';
     } catch (err) {
       console.error(err);

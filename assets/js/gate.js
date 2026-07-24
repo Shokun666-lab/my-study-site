@@ -4,8 +4,11 @@
   const statusEl = document.getElementById('status-message');
   const submitBtn = document.getElementById('submit-btn');
 
-  // ถ้าเคยผ่านการยืนยันในเซสชันนี้แล้ว ให้ข้ามไปหน้าแรกเลย
-  if (sessionStorage.getItem(CONFIG.SESSION_KEY_VERIFIED) === '1') {
+  // ถ้าเคยผ่านการยืนยันแล้ว ให้ข้ามไปหน้าแรกเลย
+  // ใช้ localStorage (ไม่ใช่ sessionStorage) เพราะแท็บใหม่ที่เปิดด้วย target="_blank" rel="noopener"
+  // (เช่น ลิงก์คลิป/ไฟล์เอกสารในหน้าวิชา) จะไม่ได้รับ sessionStorage สืบทอดจากแท็บเดิม
+  // ถ้าลิงก์นั้นดันชี้กลับมาที่โดเมนตัวเอง (เช่น ใส่ลิงก์ผิดพลาดไม่มี https://) จะโดนเด้งมาหน้านี้วนไม่รู้จบ
+  if (localStorage.getItem(CONFIG.SESSION_KEY_VERIFIED) === '1') {
     window.location.replace('home.html');
     return;
   }
@@ -72,8 +75,8 @@
       }
 
       // สำเร็จ (status เป็น "ok" หรือค่าอื่นที่ไม่ใช่ blocked/rate_limited)
-      sessionStorage.setItem(CONFIG.SESSION_KEY_NAME, name);
-      sessionStorage.setItem(CONFIG.SESSION_KEY_VERIFIED, '1');
+      localStorage.setItem(CONFIG.SESSION_KEY_NAME, name);
+      localStorage.setItem(CONFIG.SESSION_KEY_VERIFIED, '1');
       window.location.href = 'home.html';
     } catch (err) {
       console.error(err);

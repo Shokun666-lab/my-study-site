@@ -2,7 +2,7 @@
 // แสดงคำทักทาย, badge แอดมิน, ลิงก์แผงควบคุม และจัดการปุ่มออกจากระบบ
 function initSessionHeader() {
   const isAdmin = sessionStorage.getItem(CONFIG.SESSION_KEY_ADMIN) === '1';
-  const name = sessionStorage.getItem(CONFIG.SESSION_KEY_NAME);
+  const name = localStorage.getItem(CONFIG.SESSION_KEY_NAME);
 
   const greeting = document.getElementById('greeting');
   if (greeting) {
@@ -23,8 +23,8 @@ function initSessionHeader() {
   if (logoutLink) {
     logoutLink.addEventListener('click', function (e) {
       e.preventDefault();
-      sessionStorage.removeItem(CONFIG.SESSION_KEY_NAME);
-      sessionStorage.removeItem(CONFIG.SESSION_KEY_VERIFIED);
+      localStorage.removeItem(CONFIG.SESSION_KEY_NAME);
+      localStorage.removeItem(CONFIG.SESSION_KEY_VERIFIED);
       sessionStorage.removeItem(CONFIG.SESSION_KEY_ADMIN);
       sessionStorage.removeItem(CONFIG.SESSION_KEY_ADMIN_PASSWORD);
       window.location.href = 'index.html';

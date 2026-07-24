@@ -172,6 +172,8 @@ function handleSaveSubject_(data) {
     }
   }
 
+  var targetRow = (rowIndex === -1) ? lastRow + 1 : rowIndex;
+
   var rowValues = [
     subject.id,
     subject.title || "",
@@ -186,11 +188,15 @@ function handleSaveSubject_(data) {
     subject.term || "" // หมวดหมู่ ปี/เทอม เช่น "1-1" = ปี 1 เทอม 1 (ดู assets/js/terms.js)
   ];
 
-  if (rowIndex === -1) {
-    sheet.appendRow(rowValues);
-  } else {
-    sheet.getRange(rowIndex, 1, 1, rowValues.length).setValues([rowValues]);
-  }
+  var range = sheet.getRange(targetRow, 1, 1, rowValues.length);
+
+  // บังคับทุกคอลัมน์เป็นข้อความล้วน (Plain text) ก่อนเขียนค่า ยกเว้นคอลัมน์ updatedAt (คอลัมน์ที่ 10 = Date จริง)
+  // ถ้าไม่ทำแบบนี้ Google Sheets จะพยายามตีความค่าบางอย่างเป็นวันที่/ตัวเลขให้เองอัตโนมัติ
+  // ปัญหาที่เจอจริง: ค่า term เช่น "1-1", "3-2" หน้าตาเหมือนวันที่แบบเดือน-วัน (1 ม.ค., 3 ก.พ.)
+  // Sheets เลยแปลงเป็น Date ให้เองทุกครั้งที่บันทึก พออ่านกลับมาค่าที่ได้เลยไม่ตรงกับ id เทอมไหนใน terms.js เลย
+  // กลายเป็น "ยังไม่ระบุหมวดหมู่" ทั้งที่แอดมินเลือกเทอมไว้ถูกต้องแล้วตอนบันทึก
+  range.setNumberFormats([["@", "@", "@", "@", "@", "@", "@", "@", "@", "General", "@"]]);
+  range.setValues([rowValues]);
 
   return jsonResponse_({ status: "ok" });
 }

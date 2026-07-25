@@ -117,6 +117,8 @@
         '</div>'
       );
     }).join('') + '</div>';
+
+    populateQuizSubjectFilter();
   }
 
   document.getElementById('subjects-list-container').addEventListener('click', function (e) {
@@ -453,9 +455,186 @@
     }
   });
 
+  // ---------- แบบทดสอบ: รายการ ----------
+
+  let allQuizzes = [];
+  let editingQuizId = null;
+
+  function populateQuizSubjectFilter() {
+    const filter = document.getElementById('quiz-subject-filter');
+    const previousValue = filter.value;
+    filter.innerHTML = currentSubjects.map(function (s) {
+      return '<option value="' + s.id + '">' + s.icon + ' ' + s.title + '</option>';
+    }).join('');
+    if (previousValue && currentSubjects.some(function (s) { return s.id === previousValue; })) {
+      filter.value = previousValue;
+    }
+    renderQuizList();
+  }
+
+  async function loadAllQuizzesAndRender() {
+    const container = document.getElementById('quiz-list-container');
+    container.innerHTML = '<p class="empty-note">กำลังโหลด...</p>';
+    allQuizzes = await loadQuizzes();
+    renderQuizList();
+  }
+
+  function renderQuizList() {
+    const container = document.getElementById('quiz-list-container');
+    const subjectId = document.getElementById('quiz-subject-filter').value;
+    const items = allQuizzes.filter(function (q) { return q.subjectId === subjectId; });
+
+    if (items.length === 0) {
+      container.innerHTML = '<p class="empty-note">วิชานี้ยังไม่มีโจทย์</p>';
+      return;
+    }
+
+    container.innerHTML = '<div class="admin-subject-list">' + items.map(function (q) {
+      return (
+        '<div class="admin-subject-row">' +
+          '<div class="admin-subject-info"><strong>' + q.question + '</strong> <span class="term-badge">' + q.choices.length + ' ตัวเลือก</span></div>' +
+          '<div class="admin-subject-actions">' +
+            '<button type="button" class="btn-secondary" data-edit-quiz="' + q.id + '">แก้ไข</button>' +
+            '<button type="button" class="btn-danger" data-delete-quiz="' + q.id + '">ลบ</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('') + '</div>';
+  }
+
+  document.getElementById('quiz-subject-filter').addEventListener('change', function () {
+    renderQuizList();
+  });
+
+  document.getElementById('quiz-list-container').addEventListener('click', function (e) {
+    const editBtn = e.target.closest('[data-edit-quiz]');
+    if (editBtn) {
+      const quiz = allQuizzes.find(function (q) { return q.id === editBtn.dataset.editQuiz; });
+      if (quiz) openQuizForm(quiz);
+      return;
+    }
+    const delBtn = e.target.closest('[data-delete-quiz]');
+    if (delBtn) {
+      deleteQuizById(delBtn.dataset.deleteQuiz);
+    }
+  });
+
+  async function deleteQuizById(id) {
+    if (!window.confirm('ยืนยันลบโจทย์นี้? การลบไม่สามารถย้อนกลับได้')) return;
+    try {
+      const result = await adminApiCall('delete_quiz', { id: id });
+      if (result.status !== 'ok') {
+        window.alert(result.message || 'ลบไม่สำเร็จ');
+        return;
+      }
+      await loadAllQuizzesAndRender();
+    } catch (err) {
+      console.error(err);
+      window.alert('เกิดข้อผิดพลาด: ' + (err.message || ''));
+    }
+  }
+
+  document.getElementById('add-quiz-btn').addEventListener('click', function () {
+    openQuizForm(null);
+  });
+
+  // ---------- แบบทดสอบ: ฟอร์มเพิ่ม/แก้ไข ----------
+
+  function addChoiceRow(text, checked) {
+    const container = document.getElementById('quiz-choices-rows');
+    const row = document.createElement('div');
+    row.className = 'dynamic-row';
+    row.innerHTML =
+      '<input type="radio" name="quiz-correct-radio" class="quiz-correct-radio"' + (checked ? ' checked' : '') + '>' +
+      '<input type="text" class="quiz-choice-text" placeholder="ข้อความตัวเลือก" value="' + escapeHtml(text || '') + '">';
+    const removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.className = 'btn-remove-row';
+    removeBtn.textContent = '✕';
+    removeBtn.addEventListener('click', function () { row.remove(); });
+    row.appendChild(removeBtn);
+    container.appendChild(row);
+  }
+
+  document.getElementById('quiz-add-choice-btn').addEventListener('click', function () {
+    addChoiceRow('', false);
+  });
+
+  function openQuizForm(quiz) {
+    editingQuizId = quiz ? quiz.id : null;
+    document.getElementById('quiz-form-title').textContent = quiz ? 'แก้ไขโจทย์' : 'เพิ่มโจทย์ใหม่';
+    document.getElementById('quiz-field-question').value = quiz ? quiz.question : '';
+    document.getElementById('quiz-field-explanation').value = quiz ? (quiz.explanation || '') : '';
+
+    document.getElementById('quiz-choices-rows').innerHTML = '';
+    if (quiz && quiz.choices && quiz.choices.length > 0) {
+      quiz.choices.forEach(function (choice, i) { addChoiceRow(choice, i === quiz.answerIndex); });
+    } else {
+      addChoiceRow('', true);
+      addChoiceRow('', false);
+    }
+
+    setStatus(document.getElementById('quiz-form-status'), '', null);
+    const formSection = document.getElementById('quiz-form-section');
+    formSection.style.display = 'block';
+    formSection.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function closeQuizForm() {
+    document.getElementById('quiz-form-section').style.display = 'none';
+    document.getElementById('quiz-form').reset();
+    editingQuizId = null;
+  }
+
+  document.getElementById('cancel-quiz-form-btn').addEventListener('click', closeQuizForm);
+
+  document.getElementById('quiz-form').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const statusEl = document.getElementById('quiz-form-status');
+
+    const rows = Array.from(document.querySelectorAll('#quiz-choices-rows .dynamic-row'));
+    const choices = rows.map(function (row) { return row.querySelector('.quiz-choice-text').value.trim(); }).filter(function (c) { return c; });
+    const answerIndex = rows.findIndex(function (row) { return row.querySelector('.quiz-correct-radio').checked; });
+
+    const quiz = {
+      id: editingQuizId,
+      subjectId: document.getElementById('quiz-subject-filter').value,
+      question: document.getElementById('quiz-field-question').value.trim(),
+      choices: choices,
+      answerIndex: answerIndex,
+      explanation: document.getElementById('quiz-field-explanation').value.trim()
+    };
+
+    if (!quiz.question || quiz.choices.length < 2) {
+      setStatus(statusEl, 'กรุณากรอกโจทย์และตัวเลือกอย่างน้อย 2 ข้อ', 'error');
+      return;
+    }
+    if (answerIndex === -1) {
+      setStatus(statusEl, 'กรุณาติ๊กเลือกตัวเลือกที่ถูกต้อง', 'error');
+      return;
+    }
+
+    setStatus(statusEl, 'กำลังบันทึก...', 'loading');
+
+    try {
+      const result = await adminApiCall('save_quiz', { quiz: quiz });
+      if (result.status !== 'ok') {
+        setStatus(statusEl, result.message || 'บันทึกไม่สำเร็จ', 'error');
+        return;
+      }
+      setStatus(statusEl, 'บันทึกสำเร็จ', 'success');
+      closeQuizForm();
+      await loadAllQuizzesAndRender();
+    } catch (err) {
+      console.error(err);
+      setStatus(statusEl, 'เกิดข้อผิดพลาด: ' + (err.message || ''), 'error');
+    }
+  });
+
   // ---------- เริ่มต้นโหลดข้อมูล ----------
 
   loadLogs();
   loadSubjectsList();
   loadGuideList();
+  loadAllQuizzesAndRender();
 })();

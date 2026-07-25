@@ -35,6 +35,9 @@ function doPost(e) {
   if (action === "get_guide_entries") return handleGetGuideEntries_(data);
   if (action === "save_guide_entry") return handleSaveGuideEntry_(data);
   if (action === "delete_guide_entry") return handleDeleteGuideEntry_(data);
+  if (action === "get_quizzes") return handleGetQuizzes_(data);
+  if (action === "save_quiz") return handleSaveQuiz_(data);
+  if (action === "delete_quiz") return handleDeleteQuiz_(data);
 
   // ไม่มี action หรือ action ไม่รู้จัก = คำขอตรวจสอบชื่อ/IP แบบเดิม (จากหน้าแรกของเว็บ)
   return handleVerify_(data);
@@ -326,6 +329,105 @@ function handleDeleteGuideEntry_(data) {
 }
 
 
+// ---------- ส่วนที่ 5.6: แบบทดสอบ (เก็บในชีทชื่อ "Quizzes") ----------
+
+// ใครก็เข้าดูได้ ไม่ต้องใช้รหัสผ่าน (คำตอบ/เฉลยส่งไปกับข้อมูลเลย เพราะเป็นเว็บ static ไม่มี backend ตรวจคำตอบฝั่งเซิร์ฟเวอร์
+// เหมาะกับใช้ทบทวนส่วนตัว ไม่ใช่ระบบสอบจริงที่ต้องปิดบังเฉลยจนกว่าจะส่งคำตอบ)
+function handleGetQuizzes_(data) {
+  var sheet = getQuizSheet_();
+  var lastRow = sheet.getLastRow();
+  var quizzes = [];
+
+  if (lastRow >= 2) {
+    var values = sheet.getRange(2, 1, lastRow - 1, 7).getValues();
+    for (var i = 0; i < values.length; i++) {
+      var row = values[i];
+      if (!row[0]) continue; // ข้ามแถวว่าง
+
+      quizzes.push({
+        id: String(row[0]),
+        subjectId: String(row[1]),
+        question: String(row[2]),
+        choices: safeParseJson_(row[3], []),
+        answerIndex: parseInt(row[4], 10),
+        explanation: String(row[5] || "")
+      });
+    }
+  }
+
+  return jsonResponse_({ status: "ok", quizzes: quizzes });
+}
+
+// เพิ่มโจทย์ใหม่ หรือแก้ไขโจทย์เดิม (ถ้ามี id ส่งมา = แก้ไขแถวเดิม, ถ้าไม่มี = สร้าง id ใหม่ให้) ต้องใส่รหัสแอดมิน
+function handleSaveQuiz_(data) {
+  if (!isValidAdminPassword_(data.password)) {
+    return jsonResponse_({ status: "invalid", message: "รหัสผ่านไม่ถูกต้อง" });
+  }
+
+  var quiz = data.quiz;
+  if (!quiz || !quiz.subjectId || !quiz.question || !Array.isArray(quiz.choices) || quiz.choices.length < 2) {
+    return jsonResponse_({ status: "error", message: "ข้อมูลไม่ครบ (ต้องมีวิชา โจทย์ และตัวเลือกอย่างน้อย 2 ข้อ)" });
+  }
+
+  var sheet = getQuizSheet_();
+  var lastRow = sheet.getLastRow();
+  var rowIndex = -1;
+  var id = quiz.id;
+
+  if (id && lastRow >= 2) {
+    var ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+    for (var i = 0; i < ids.length; i++) {
+      if (String(ids[i][0]) === String(id)) {
+        rowIndex = i + 2; // +2 เพราะแถวข้อมูลเริ่มที่แถว 2 (แถว 1 คือ header)
+        break;
+      }
+    }
+  }
+
+  if (!id) id = Utilities.getUuid();
+  var targetRow = (rowIndex === -1) ? lastRow + 1 : rowIndex;
+
+  var rowValues = [
+    id,
+    quiz.subjectId,
+    quiz.question || "",
+    JSON.stringify(quiz.choices || []),
+    quiz.answerIndex,
+    quiz.explanation || "",
+    new Date()
+  ];
+
+  var range = sheet.getRange(targetRow, 1, 1, rowValues.length);
+  range.setNumberFormats([["@", "@", "@", "@", "@", "@", "General"]]);
+  range.setValues([rowValues]);
+
+  return jsonResponse_({ status: "ok", id: id });
+}
+
+// ลบโจทย์ตาม id ต้องใส่รหัสแอดมิน
+function handleDeleteQuiz_(data) {
+  if (!isValidAdminPassword_(data.password)) {
+    return jsonResponse_({ status: "invalid", message: "รหัสผ่านไม่ถูกต้อง" });
+  }
+
+  var id = data.id;
+  var sheet = getQuizSheet_();
+  var lastRow = sheet.getLastRow();
+
+  if (lastRow >= 2) {
+    var ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+    for (var i = 0; i < ids.length; i++) {
+      if (String(ids[i][0]) === String(id)) {
+        sheet.deleteRow(i + 2);
+        break;
+      }
+    }
+  }
+
+  return jsonResponse_({ status: "ok" });
+}
+
+
 // ---------- ส่วนที่ 6: ฟังก์ชันช่วยเหลือทั่วไป ----------
 
 function jsonResponse_(obj) {
@@ -366,6 +468,17 @@ function getGuideSheet_() {
   if (!sheet) {
     sheet = ss.insertSheet("GuideEntries");
     sheet.appendRow(["id", "category", "title", "body", "updatedAt"]);
+  }
+  return sheet;
+}
+
+// หาแท็บชื่อ "Quizzes" (แบบทดสอบ) ถ้ายังไม่มีให้สร้างใหม่พร้อมหัวตาราง
+function getQuizSheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName("Quizzes");
+  if (!sheet) {
+    sheet = ss.insertSheet("Quizzes");
+    sheet.appendRow(["id", "subjectId", "question", "choices", "answerIndex", "explanation", "updatedAt"]);
   }
   return sheet;
 }

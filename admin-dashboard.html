@@ -31,6 +31,7 @@
       <button type="button" class="tab-btn active" data-tab="stats">📊 สถิติผู้เข้าใช้งาน</button>
       <button type="button" class="tab-btn" data-tab="subjects">📚 จัดการวิชา</button>
       <button type="button" class="tab-btn" data-tab="guide">🧭 คู่มือเอาตัวรอด</button>
+      <button type="button" class="tab-btn" data-tab="quiz">📝 แบบทดสอบ</button>
     </div>
 
     <section id="tab-stats" class="tab-panel">
@@ -143,6 +144,47 @@
         </form>
       </div>
     </section>
+
+    <section id="tab-quiz" class="tab-panel" style="display:none">
+      <div class="section">
+        <div class="section-header-row">
+          <h2>โจทย์แบบทดสอบ</h2>
+        </div>
+        <label>เลือกวิชา
+          <select id="quiz-subject-filter"></select>
+        </label>
+        <div class="section-header-row" style="margin-top:16px">
+          <div></div>
+          <button type="button" id="add-quiz-btn" class="btn-primary">+ เพิ่มโจทย์ใหม่</button>
+        </div>
+        <div id="quiz-list-container"><p class="empty-note">กำลังโหลด...</p></div>
+      </div>
+
+      <div class="section" id="quiz-form-section" style="display:none">
+        <h2 id="quiz-form-title">เพิ่มโจทย์ใหม่</h2>
+        <form id="quiz-form">
+          <label>โจทย์คำถาม
+            <textarea id="quiz-field-question" rows="2" required></textarea>
+          </label>
+
+          <div class="form-group-block">
+            <h3>✅ ตัวเลือกคำตอบ (ติ๊กวงกลมหน้าตัวเลือกที่ถูกต้อง)</h3>
+            <div id="quiz-choices-rows"></div>
+            <button type="button" class="btn-add-row" id="quiz-add-choice-btn">+ เพิ่มตัวเลือก</button>
+          </div>
+
+          <label>คำอธิบายเฉลย
+            <textarea id="quiz-field-explanation" rows="3" placeholder="อธิบายว่าทำไมข้อนี้ถึงตอบแบบนี้ จะได้ทบทวนง่ายขึ้น"></textarea>
+          </label>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">บันทึก</button>
+            <button type="button" id="cancel-quiz-form-btn" class="btn-secondary">ยกเลิก</button>
+          </div>
+          <div id="quiz-form-status" class="status-message"></div>
+        </form>
+      </div>
+    </section>
   </main>
 
   <script src="assets/js/session-ui.js"></script>
@@ -151,6 +193,7 @@
   <script src="assets/js/subjects-loader.js"></script>
   <script src="assets/js/guide-categories.js"></script>
   <script src="assets/js/guide-loader.js"></script>
+  <script src="assets/js/quiz-loader.js"></script>
   <script src="assets/js/admin-dashboard.js"></script>
 </body>
 </html>

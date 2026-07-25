@@ -30,6 +30,7 @@
     <div class="tabs">
       <button type="button" class="tab-btn active" data-tab="stats">📊 สถิติผู้เข้าใช้งาน</button>
       <button type="button" class="tab-btn" data-tab="subjects">📚 จัดการวิชา</button>
+      <button type="button" class="tab-btn" data-tab="guide">🧭 คู่มือเอาตัวรอด</button>
     </div>
 
     <section id="tab-stats" class="tab-panel">
@@ -74,6 +75,12 @@
           </label>
 
           <div class="form-group-block">
+            <h3>🔗 วิชาที่ต้องเรียนมาก่อน (Prerequisite)</h3>
+            <p class="empty-note">ใช้แสดงในหน้า Roadmap เท่านั้น ไม่มีผลกับหน้ารายวิชา</p>
+            <div id="prereq-checkboxes" class="prereq-checkbox-list"></div>
+          </div>
+
+          <div class="form-group-block">
             <h3>📖 เนื้อหา</h3>
             <div id="content-rows"></div>
             <button type="button" class="btn-add-row" data-add="content">+ เพิ่มหัวข้อเนื้อหา</button>
@@ -105,12 +112,45 @@
         </form>
       </div>
     </section>
+
+    <section id="tab-guide" class="tab-panel" style="display:none">
+      <div class="section">
+        <div class="section-header-row">
+          <h2>คู่มือเอาตัวรอดทั้งหมด</h2>
+          <button type="button" id="add-guide-entry-btn" class="btn-primary">+ เพิ่มหัวข้อใหม่</button>
+        </div>
+        <div id="guide-list-container"><p class="empty-note">กำลังโหลด...</p></div>
+      </div>
+
+      <div class="section" id="guide-form-section" style="display:none">
+        <h2 id="guide-form-title">เพิ่มหัวข้อใหม่</h2>
+        <form id="guide-form">
+          <label>หมวดหมู่
+            <select id="guide-field-category"></select>
+          </label>
+          <label>หัวข้อ
+            <input type="text" id="guide-field-title" required>
+          </label>
+          <label>รายละเอียด
+            <textarea id="guide-field-body" rows="4"></textarea>
+          </label>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">บันทึก</button>
+            <button type="button" id="cancel-guide-form-btn" class="btn-secondary">ยกเลิก</button>
+          </div>
+          <div id="guide-form-status" class="status-message"></div>
+        </form>
+      </div>
+    </section>
   </main>
 
   <script src="assets/js/session-ui.js"></script>
   <script src="assets/js/terms.js"></script>
   <script src="assets/js/subjects-data.js"></script>
   <script src="assets/js/subjects-loader.js"></script>
+  <script src="assets/js/guide-categories.js"></script>
+  <script src="assets/js/guide-loader.js"></script>
   <script src="assets/js/admin-dashboard.js"></script>
 </body>
 </html>

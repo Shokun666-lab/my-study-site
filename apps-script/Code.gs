@@ -32,6 +32,9 @@ function doPost(e) {
   if (action === "get_subjects") return handleGetSubjects_(data);
   if (action === "save_subject") return handleSaveSubject_(data);
   if (action === "delete_subject") return handleDeleteSubject_(data);
+  if (action === "get_guide_entries") return handleGetGuideEntries_(data);
+  if (action === "save_guide_entry") return handleSaveGuideEntry_(data);
+  if (action === "delete_guide_entry") return handleDeleteGuideEntry_(data);
 
   // ไม่มี action หรือ action ไม่รู้จัก = คำขอตรวจสอบชื่อ/IP แบบเดิม (จากหน้าแรกของเว็บ)
   return handleVerify_(data);
@@ -124,7 +127,7 @@ function handleGetSubjects_(data) {
   var subjects = [];
 
   if (lastRow >= 2) {
-    var values = sheet.getRange(2, 1, lastRow - 1, 11).getValues();
+    var values = sheet.getRange(2, 1, lastRow - 1, 12).getValues();
     for (var i = 0; i < values.length; i++) {
       var row = values[i];
       if (!row[0]) continue; // ข้ามแถวว่าง
@@ -139,7 +142,8 @@ function handleGetSubjects_(data) {
         clips: safeParseJson_(row[6], []),
         files: safeParseJson_(row[7], []),
         examTips: safeParseJson_(row[8], []),
-        term: String(row[10] || "") // คอลัมน์ที่ 11 (K) = หมวดหมู่ ปี/เทอม เช่น "1-1" = ปี 1 เทอม 1
+        term: String(row[10] || ""), // คอลัมน์ที่ 11 (K) = หมวดหมู่ ปี/เทอม เช่น "1-1" = ปี 1 เทอม 1
+        prerequisites: safeParseJson_(row[11], []) // คอลัมน์ที่ 12 (L) = id วิชาที่ต้องเรียนก่อน (สำหรับหน้า Roadmap)
       });
     }
   }
@@ -185,7 +189,8 @@ function handleSaveSubject_(data) {
     JSON.stringify(subject.files || []),
     JSON.stringify(subject.examTips || []),
     new Date(),
-    subject.term || "" // หมวดหมู่ ปี/เทอม เช่น "1-1" = ปี 1 เทอม 1 (ดู assets/js/terms.js)
+    subject.term || "", // หมวดหมู่ ปี/เทอม เช่น "1-1" = ปี 1 เทอม 1 (ดู assets/js/terms.js)
+    JSON.stringify(subject.prerequisites || []) // id วิชาที่ต้องเรียนก่อน (สำหรับหน้า Roadmap)
   ];
 
   var range = sheet.getRange(targetRow, 1, 1, rowValues.length);
@@ -195,7 +200,7 @@ function handleSaveSubject_(data) {
   // ปัญหาที่เจอจริง: ค่า term เช่น "1-1", "3-2" หน้าตาเหมือนวันที่แบบเดือน-วัน (1 ม.ค., 3 ก.พ.)
   // Sheets เลยแปลงเป็น Date ให้เองทุกครั้งที่บันทึก พออ่านกลับมาค่าที่ได้เลยไม่ตรงกับ id เทอมไหนใน terms.js เลย
   // กลายเป็น "ยังไม่ระบุหมวดหมู่" ทั้งที่แอดมินเลือกเทอมไว้ถูกต้องแล้วตอนบันทึก
-  range.setNumberFormats([["@", "@", "@", "@", "@", "@", "@", "@", "@", "General", "@"]]);
+  range.setNumberFormats([["@", "@", "@", "@", "@", "@", "@", "@", "@", "General", "@", "@"]]);
   range.setValues([rowValues]);
 
   return jsonResponse_({ status: "ok" });
@@ -209,6 +214,102 @@ function handleDeleteSubject_(data) {
 
   var id = data.id;
   var sheet = getSubjectsSheet_();
+  var lastRow = sheet.getLastRow();
+
+  if (lastRow >= 2) {
+    var ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+    for (var i = 0; i < ids.length; i++) {
+      if (String(ids[i][0]) === String(id)) {
+        sheet.deleteRow(i + 2);
+        break;
+      }
+    }
+  }
+
+  return jsonResponse_({ status: "ok" });
+}
+
+
+// ---------- ส่วนที่ 5.5: คู่มือเอาตัวรอด (เก็บในชีทชื่อ "GuideEntries") ----------
+
+// ใครก็เข้าดูได้ ไม่ต้องใช้รหัสผ่าน (เหมือน handleGetSubjects_)
+function handleGetGuideEntries_(data) {
+  var sheet = getGuideSheet_();
+  var lastRow = sheet.getLastRow();
+  var entries = [];
+
+  if (lastRow >= 2) {
+    var values = sheet.getRange(2, 1, lastRow - 1, 5).getValues();
+    for (var i = 0; i < values.length; i++) {
+      var row = values[i];
+      if (!row[0]) continue; // ข้ามแถวว่าง
+
+      entries.push({
+        id: String(row[0]),
+        category: String(row[1]),
+        title: String(row[2]),
+        body: String(row[3]),
+        updatedAt: row[4] ? new Date(row[4]).toISOString() : ""
+      });
+    }
+  }
+
+  return jsonResponse_({ status: "ok", entries: entries });
+}
+
+// เพิ่มหัวข้อใหม่ หรือแก้ไขหัวข้อเดิม (ถ้ามี id ส่งมา = แก้ไขแถวเดิม, ถ้าไม่มี = สร้าง id ใหม่ให้) ต้องใส่รหัสแอดมิน
+function handleSaveGuideEntry_(data) {
+  if (!isValidAdminPassword_(data.password)) {
+    return jsonResponse_({ status: "invalid", message: "รหัสผ่านไม่ถูกต้อง" });
+  }
+
+  var entry = data.entry;
+  if (!entry || !entry.title) {
+    return jsonResponse_({ status: "error", message: "ข้อมูลไม่ครบ (ต้องมีหัวข้อ)" });
+  }
+
+  var sheet = getGuideSheet_();
+  var lastRow = sheet.getLastRow();
+  var rowIndex = -1;
+  var id = entry.id;
+
+  if (id && lastRow >= 2) {
+    var ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+    for (var i = 0; i < ids.length; i++) {
+      if (String(ids[i][0]) === String(id)) {
+        rowIndex = i + 2; // +2 เพราะแถวข้อมูลเริ่มที่แถว 2 (แถว 1 คือ header)
+        break;
+      }
+    }
+  }
+
+  if (!id) id = Utilities.getUuid();
+  var targetRow = (rowIndex === -1) ? lastRow + 1 : rowIndex;
+
+  var rowValues = [
+    id,
+    entry.category || "",
+    entry.title || "",
+    entry.body || "",
+    new Date()
+  ];
+
+  var range = sheet.getRange(targetRow, 1, 1, rowValues.length);
+  // บังคับเป็นข้อความล้วน (ยกเว้น updatedAt) ด้วยเหตุผลเดียวกับ handleSaveSubject_
+  range.setNumberFormats([["@", "@", "@", "@", "General"]]);
+  range.setValues([rowValues]);
+
+  return jsonResponse_({ status: "ok", id: id });
+}
+
+// ลบหัวข้อตาม id ต้องใส่รหัสแอดมิน
+function handleDeleteGuideEntry_(data) {
+  if (!isValidAdminPassword_(data.password)) {
+    return jsonResponse_({ status: "invalid", message: "รหัสผ่านไม่ถูกต้อง" });
+  }
+
+  var id = data.id;
+  var sheet = getGuideSheet_();
   var lastRow = sheet.getLastRow();
 
   if (lastRow >= 2) {
@@ -250,7 +351,21 @@ function getSubjectsSheet_() {
   var sheet = ss.getSheetByName("Subjects");
   if (!sheet) {
     sheet = ss.insertSheet("Subjects");
-    sheet.appendRow(["id", "title", "icon", "color", "description", "content", "clips", "files", "examTips", "updatedAt", "term"]);
+    sheet.appendRow(["id", "title", "icon", "color", "description", "content", "clips", "files", "examTips", "updatedAt", "term", "prerequisites"]);
+  } else if (!sheet.getRange(1, 12).getValue()) {
+    // ชีทเก่าที่สร้างไว้ก่อนมีคอลัมน์ prerequisites (คอลัมน์ที่ 12) — เติมหัวตารางให้อัตโนมัติ ไม่กระทบข้อมูลแถวอื่น
+    sheet.getRange(1, 12).setValue("prerequisites");
+  }
+  return sheet;
+}
+
+// หาแท็บชื่อ "GuideEntries" (คู่มือเอาตัวรอด) ถ้ายังไม่มีให้สร้างใหม่พร้อมหัวตาราง
+function getGuideSheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName("GuideEntries");
+  if (!sheet) {
+    sheet = ss.insertSheet("GuideEntries");
+    sheet.appendRow(["id", "category", "title", "body", "updatedAt"]);
   }
   return sheet;
 }

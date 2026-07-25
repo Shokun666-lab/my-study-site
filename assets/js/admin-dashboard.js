@@ -2,10 +2,16 @@
   initSessionHeader();
 
   let currentSubjects = [];
+  let currentGuideEntries = [];
 
   const termSelect = document.getElementById('field-term');
   termSelect.innerHTML = '<option value="">ยังไม่ระบุ</option>' +
     TERMS.map(function (t) { return '<option value="' + t.id + '">' + t.label + '</option>'; }).join('');
+
+  const guideCategorySelect = document.getElementById('guide-field-category');
+  guideCategorySelect.innerHTML = GUIDE_CATEGORIES.map(function (c) {
+    return '<option value="' + c.id + '">' + c.icon + ' ' + c.label + '</option>';
+  }).join('');
 
   function escapeHtml(str) {
     return String(str == null ? '' : str)
@@ -213,6 +219,22 @@
     document.getElementById('field-description').value = subject ? (subject.description || '') : '';
     document.getElementById('field-term').value = subject ? (subject.term || '') : '';
 
+    const prereqIds = (subject && subject.prerequisites) || [];
+    const prereqContainer = document.getElementById('prereq-checkboxes');
+    const otherSubjects = currentSubjects.filter(function (s) { return !subject || s.id !== subject.id; });
+    if (otherSubjects.length === 0) {
+      prereqContainer.innerHTML = '<p class="empty-note">ยังไม่มีวิชาอื่นให้เลือก</p>';
+    } else {
+      prereqContainer.innerHTML = otherSubjects.map(function (s) {
+        const checked = prereqIds.indexOf(s.id) !== -1 ? ' checked' : '';
+        return (
+          '<label class="prereq-checkbox-item"><input type="checkbox" class="prereq-checkbox" value="' + s.id + '"' + checked + '> ' +
+            s.icon + ' ' + s.title +
+          '</label>'
+        );
+      }).join('');
+    }
+
     clearRows('content-rows');
     clearRows('clips-rows');
     clearRows('files-rows');
@@ -271,6 +293,10 @@
       return row.querySelector('.tip-text').value.trim();
     }).filter(function (t) { return t; });
 
+    const prerequisites = Array.from(document.querySelectorAll('#prereq-checkboxes .prereq-checkbox:checked')).map(function (cb) {
+      return cb.value;
+    });
+
     return {
       id: document.getElementById('field-id').value.trim(),
       title: document.getElementById('field-title').value.trim(),
@@ -278,6 +304,7 @@
       color: document.getElementById('field-color').value,
       description: document.getElementById('field-description').value.trim(),
       term: document.getElementById('field-term').value,
+      prerequisites: prerequisites,
       content: content,
       clips: clips,
       files: files,
@@ -312,8 +339,123 @@
     }
   });
 
+  // ---------- คู่มือเอาตัวรอด: รายการ ----------
+
+  async function loadGuideList() {
+    const container = document.getElementById('guide-list-container');
+    container.innerHTML = '<p class="empty-note">กำลังโหลด...</p>';
+    currentGuideEntries = await loadGuideEntries();
+
+    if (currentGuideEntries.length === 0) {
+      container.innerHTML = '<p class="empty-note">ยังไม่มีหัวข้อในคู่มือเอาตัวรอด</p>';
+      return;
+    }
+
+    container.innerHTML = '<div class="admin-subject-list">' + currentGuideEntries.map(function (entry) {
+      return (
+        '<div class="admin-subject-row">' +
+          '<div class="admin-subject-info"><span>' + getGuideCategoryIcon(entry.category) + '</span> <strong>' + entry.title + '</strong> <span class="term-badge">' + getGuideCategoryLabel(entry.category) + '</span></div>' +
+          '<div class="admin-subject-actions">' +
+            '<button type="button" class="btn-secondary" data-edit-guide="' + entry.id + '">แก้ไข</button>' +
+            '<button type="button" class="btn-danger" data-delete-guide="' + entry.id + '">ลบ</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('') + '</div>';
+  }
+
+  document.getElementById('guide-list-container').addEventListener('click', function (e) {
+    const editBtn = e.target.closest('[data-edit-guide]');
+    if (editBtn) {
+      const entry = currentGuideEntries.find(function (en) { return en.id === editBtn.dataset.editGuide; });
+      if (entry) openGuideForm(entry);
+      return;
+    }
+    const delBtn = e.target.closest('[data-delete-guide]');
+    if (delBtn) {
+      deleteGuideEntryById(delBtn.dataset.deleteGuide);
+    }
+  });
+
+  async function deleteGuideEntryById(id) {
+    if (!window.confirm('ยืนยันลบหัวข้อนี้? การลบไม่สามารถย้อนกลับได้')) return;
+    try {
+      const result = await adminApiCall('delete_guide_entry', { id: id });
+      if (result.status !== 'ok') {
+        window.alert(result.message || 'ลบไม่สำเร็จ');
+        return;
+      }
+      loadGuideList();
+    } catch (err) {
+      console.error(err);
+      window.alert('เกิดข้อผิดพลาด: ' + (err.message || ''));
+    }
+  }
+
+  document.getElementById('add-guide-entry-btn').addEventListener('click', function () {
+    openGuideForm(null);
+  });
+
+  // ---------- คู่มือเอาตัวรอด: ฟอร์มเพิ่ม/แก้ไข ----------
+
+  let editingGuideId = null;
+
+  function openGuideForm(entry) {
+    editingGuideId = entry ? entry.id : null;
+    document.getElementById('guide-form-title').textContent = entry ? 'แก้ไขหัวข้อ: ' + entry.title : 'เพิ่มหัวข้อใหม่';
+    document.getElementById('guide-field-category').value = entry ? entry.category : GUIDE_CATEGORIES[0].id;
+    document.getElementById('guide-field-title').value = entry ? entry.title : '';
+    document.getElementById('guide-field-body').value = entry ? (entry.body || '') : '';
+
+    setStatus(document.getElementById('guide-form-status'), '', null);
+    const formSection = document.getElementById('guide-form-section');
+    formSection.style.display = 'block';
+    formSection.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function closeGuideForm() {
+    document.getElementById('guide-form-section').style.display = 'none';
+    document.getElementById('guide-form').reset();
+    editingGuideId = null;
+  }
+
+  document.getElementById('cancel-guide-form-btn').addEventListener('click', closeGuideForm);
+
+  document.getElementById('guide-form').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const statusEl = document.getElementById('guide-form-status');
+    const entry = {
+      id: editingGuideId,
+      category: document.getElementById('guide-field-category').value,
+      title: document.getElementById('guide-field-title').value.trim(),
+      body: document.getElementById('guide-field-body').value.trim()
+    };
+
+    if (!entry.title) {
+      setStatus(statusEl, 'กรุณากรอกหัวข้อ', 'error');
+      return;
+    }
+
+    setStatus(statusEl, 'กำลังบันทึก...', 'loading');
+
+    try {
+      const result = await adminApiCall('save_guide_entry', { entry: entry });
+      if (result.status !== 'ok') {
+        setStatus(statusEl, result.message || 'บันทึกไม่สำเร็จ', 'error');
+        return;
+      }
+      setStatus(statusEl, 'บันทึกสำเร็จ', 'success');
+      closeGuideForm();
+      loadGuideList();
+    } catch (err) {
+      console.error(err);
+      setStatus(statusEl, 'เกิดข้อผิดพลาด: ' + (err.message || ''), 'error');
+    }
+  });
+
   // ---------- เริ่มต้นโหลดข้อมูล ----------
 
   loadLogs();
   loadSubjectsList();
+  loadGuideList();
 })();

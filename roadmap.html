@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Roadmap รายวิชา - เว็บไซต์เก็บข้อมูลการเรียน</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/guard.js"></script>
+</head>
+<body>
+  <header class="page-header">
+    <div class="brand">📚 เว็บไซต์เก็บข้อมูลการเรียน</div>
+    <nav class="page-nav">
+      <a href="home.html">รายวิชา</a>
+      <a href="guide.html">คู่มือเอาตัวรอด</a>
+      <a href="roadmap.html" class="active">Roadmap</a>
+    </nav>
+    <div class="user-info">
+      <span id="admin-badge" class="admin-badge" style="display:none">แอดมิน</span>
+      <a href="admin-dashboard.html" id="admin-dashboard-link" class="admin-link" style="display:none">แผงควบคุม</a>
+      <span id="greeting"></span>
+      <a href="#" id="logout-link" class="logout-link">ออกจากระบบ</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="home-intro">
+      <h1>🗺️ Roadmap 4 ปี</h1>
+      <p>ภาพรวมวิชาทั้งสาขาตั้งแต่ปี 1 ถึงปี 4 — กดที่วิชาใดวิชาหนึ่งเพื่อดูว่าต้องเรียนอะไรมาก่อน และวิชาใดต้องใช้วิชานี้เป็นพื้นฐานต่อ</p>
+    </div>
+
+    <div class="roadmap-legend">
+      <span><i class="legend-dot dot-selected"></i> วิชาที่เลือก</span>
+      <span><i class="legend-dot dot-prereq"></i> ต้องเรียนมาก่อน</span>
+      <span><i class="legend-dot dot-dependent"></i> ใช้วิชานี้เป็นพื้นฐานต่อ</span>
+    </div>
+
+    <div id="roadmap-board" class="roadmap-board"></div>
+  </main>
+
+  <script src="assets/js/session-ui.js"></script>
+  <script src="assets/js/terms.js"></script>
+  <script src="assets/js/subjects-data.js"></script>
+  <script src="assets/js/subjects-loader.js"></script>
+  <script src="assets/js/roadmap.js"></script>
+</body>
+</html>

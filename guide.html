@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>คู่มือเอาตัวรอด - เว็บไซต์เก็บข้อมูลการเรียน</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/guard.js"></script>
+</head>
+<body>
+  <header class="page-header">
+    <div class="brand">📚 เว็บไซต์เก็บข้อมูลการเรียน</div>
+    <nav class="page-nav">
+      <a href="home.html">รายวิชา</a>
+      <a href="guide.html" class="active">คู่มือเอาตัวรอด</a>
+      <a href="roadmap.html">Roadmap</a>
+    </nav>
+    <div class="user-info">
+      <span id="admin-badge" class="admin-badge" style="display:none">แอดมิน</span>
+      <a href="admin-dashboard.html" id="admin-dashboard-link" class="admin-link" style="display:none">แผงควบคุม</a>
+      <span id="greeting"></span>
+      <a href="#" id="logout-link" class="logout-link">ออกจากระบบ</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="home-intro">
+      <h1>🧭 คู่มือเอาตัวรอดปี 1</h1>
+      <p>รวมสิ่งที่อยากรู้ตั้งแต่วันแรก แต่ไม่มีใครบอก — สไตล์การสอนของอาจารย์ วิชาไหนโหด สถานที่เรียน และของที่ต้องเตรียม</p>
+    </div>
+
+    <div id="guide-groups"></div>
+  </main>
+
+  <script src="assets/js/session-ui.js"></script>
+  <script src="assets/js/guide-categories.js"></script>
+  <script src="assets/js/guide-loader.js"></script>
+  <script src="assets/js/guide.js"></script>
+</body>
+</html>

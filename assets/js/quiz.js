@@ -43,13 +43,44 @@
 
   let session = null; // { subject, questions, index, score, answered, selected }
 
+  // ชุดข้อสอบที่มีหน้าเฉพาะของตัวเอง (ไม่ได้เก็บในชีทหลังบ้าน เพราะมีทั้งการแบ่งบท
+  // และเวลาอ้างอิงในคลิปติว ซึ่งโครงสร้างข้อมูลของแบบทดสอบทั่วไปเก็บไม่ได้)
+  const STANDALONE_SETS = [
+    {
+      href: 'quiz-physics1.html',
+      subjectId: 'physics-1',
+      title: 'ฟิสิกส์ 1',
+      icon: '⚛️',
+      color: '#277da1',
+      desc: '100 ข้อ · 6 บท · มีเฉลยพร้อมปุ่มย้อนดูคลิปติว'
+    }
+  ];
+
+  function standaloneCardsHtml() {
+    return STANDALONE_SETS.map(function (set) {
+      const s = subjectsById[set.subjectId];
+      const title = (s && s.title) || set.title;
+      const icon = (s && s.icon) || set.icon;
+      const color = (s && s.color) || set.color;
+      return (
+        '<a class="subject-card" style="--card-color: ' + color + '" href="' + set.href + '">' +
+          '<div class="subject-icon">' + icon + '</div>' +
+          '<div class="subject-title">' + title + '</div>' +
+          '<div class="subject-desc">' + set.desc + '</div>' +
+        '</a>'
+      );
+    }).join('');
+  }
+
   function renderPicker() {
     if (availableSubjects.length === 0) {
-      app.innerHTML = '<p class="empty-note">ยังไม่มีแบบทดสอบในระบบ รอแอดมินเพิ่มโจทย์</p>';
+      app.innerHTML =
+        '<div class="subject-grid">' + standaloneCardsHtml() + '</div>' +
+        '<p class="empty-note">ยังไม่มีแบบทดสอบอื่นในระบบ รอแอดมินเพิ่มโจทย์</p>';
       return;
     }
 
-    app.innerHTML = '<div class="subject-grid">' + availableSubjects.map(function (s) {
+    app.innerHTML = '<div class="subject-grid">' + standaloneCardsHtml() + availableSubjects.map(function (s) {
       const count = quizzesBySubject[s.id].length;
       return (
         '<button type="button" class="subject-card quiz-subject-card" style="--card-color: ' + s.color + '" data-subject="' + s.id + '">' +

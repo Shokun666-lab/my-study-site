@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ฟิสิกส์ 1 — แบบฝึก 100 ข้อ - เว็บไซต์เก็บข้อมูลการเรียน</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%9B%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/physics1-quiz.css">
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/guard.js"></script>
+</head>
+<body>
+  <header class="page-header">
+    <div class="brand">📚 เว็บไซต์เก็บข้อมูลการเรียน <span class="seer-badge">⚡ SEER</span></div>
+    <nav class="page-nav">
+      <a href="home.html">📚 รายวิชา</a>
+      <a href="guide.html">🧭 คู่มือเอาตัวรอด</a>
+      <a href="roadmap.html">🗺️ Roadmap</a>
+      <a href="quiz.html" class="active">📝 แบบทดสอบ</a>
+    </nav>
+    <div class="user-info">
+      <span id="admin-badge" class="admin-badge" style="display:none">แอดมิน</span>
+      <a href="admin-dashboard.html" id="admin-dashboard-link" class="admin-link" style="display:none">แผงควบคุม</a>
+      <span id="greeting"></span>
+      <a href="#" id="logout-link" class="logout-link">ออกจากระบบ</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <a href="quiz.html" class="back-link">← กลับไปหน้าแบบทดสอบ</a>
+
+    <div class="p1">
+      <header class="p1-masthead">
+        <div class="p1-wrap">
+          <div class="p1-eyebrow">ติวแนวข้อสอบกลางภาค · สรุปจากคลิป 1:42:30</div>
+          <h1>ฟิสิกส์ 1<br><em>แบบฝึก 100 ข้อ</em></h1>
+          <p class="p1-sub">ออกจากเนื้อหาในคลิปติวทั้ง 6 บท ทุกข้อมีเฉลยพร้อมวิธีคิด และปุ่มกระโดดกลับไปยังนาทีที่อาจารย์อธิบายเรื่องนั้น</p>
+          <div class="p1-facts">
+            <div class="p1-fact"><b>100</b><span>ข้อ</span></div>
+            <div class="p1-fact"><b>6</b><span>บท</span></div>
+            <div class="p1-fact"><b>9.8</b><span>ค่า g ที่ใช้ (m/s²)</span></div>
+            <div class="p1-fact"><b>4</b><span>ตัวเลือกต่อข้อ</span></div>
+          </div>
+        </div>
+      </header>
+
+      <div class="p1-body">
+        <div class="p1-bar">
+          <div class="p1-wrap">
+            <div class="p1-bar-inner">
+              <div class="p1-chips" id="p1-chips" role="tablist"></div>
+              <div class="p1-tally" id="p1-tally">ถูก <u>0</u> / ผิด <s>0</s></div>
+              <button type="button" class="p1-reset" id="p1-reset">เริ่มใหม่</button>
+            </div>
+            <div class="p1-meter"><i id="p1-meter"></i></div>
+          </div>
+        </div>
+
+        <div class="p1-wrap" id="p1-main"></div>
+
+        <div class="p1-wrap">
+          <section class="p1-result">
+            <h3>สรุปผลรายบท</h3>
+            <p>ดูว่าบทไหนยังไม่แน่น แล้วกดปุ่มนาทีในข้อที่ผิดเพื่อกลับไปฟังซ้ำ</p>
+            <div class="p1-rows" id="p1-rows"></div>
+            <p class="p1-note">
+              หมายเหตุ ข้อสอบชุดนี้สร้างจากคำบรรยายอัตโนมัติของ YouTube ซึ่งอาจถอดคำผิดได้บ้าง ตัวเลขและสูตรทั้งหมดตรวจทานกับบริบทในคลิปแล้ว แต่ควรเทียบกับเอกสารของอาจารย์อีกครั้งก่อนใช้จริง · อาจารย์ย้ำให้ใช้ g = 9.8 m/s² เสมอ และให้ทำเครื่องหมายกากบาทในกระดาษคำตอบ ห้ามขีดฆ่า ถ้าจะแก้ต้องลบให้สะอาด
+            </p>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <span class="site-footer-badge">⚡ SEER</span>
+    <span>อิเล็กทรอนิกส์อัจฉริยะและหุ่นยนต์ประยุกต์</span>
+  </footer>
+
+  <script src="assets/js/session-ui.js"></script>
+  <script src="assets/js/physics1-bank.js"></script>
+  <script src="assets/js/physics1-quiz.js"></script>
+</body>
+</html>

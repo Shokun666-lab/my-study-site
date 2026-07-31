@@ -10,6 +10,12 @@
 
   const TH = ['ก', 'ข', 'ค', 'ง'];
   const state = QUESTIONS.map(function () { return null; });
+  // ลำดับที่ใช้ "แสดง" ตัวเลือกของแต่ละข้อ เก็บเป็น index ของตัวเลือกต้นฉบับ
+  // เริ่มต้นเป็น [0,1,2,3] คือเรียงตามคลังข้อสอบ จนกว่าจะกดปุ่มสลับ
+  // คำตอบใน state เก็บเป็น index ต้นฉบับเสมอ การสลับจึงไม่ทำให้เฉลยเพี้ยน
+  const order = QUESTIONS.map(function (q) {
+    return q.o.map(function (_, k) { return k; });
+  });
   let filter = 0;
 
   const el = function (t, c, h) {
@@ -26,6 +32,20 @@
     const sec = s % 60;
     return (h ? h + ':' + String(m).padStart(2, '0') : String(m)) + ':' + String(sec).padStart(2, '0');
   };
+
+  // สับไพ่แบบ Fisher–Yates แล้วลองใหม่ถ้าบังเอิญได้ลำดับเดิม (กันกรณีกดแล้วเหมือนไม่มีอะไรเกิดขึ้น)
+  function shuffleOne(arr) {
+    const before = arr.join(',');
+    let guard = 0;
+    do {
+      for (let k = arr.length - 1; k > 0; k--) {
+        const j = Math.floor(Math.random() * (k + 1));
+        const t = arr[k];
+        arr[k] = arr[j];
+        arr[j] = t;
+      }
+    } while (arr.length > 1 && arr.join(',') === before && ++guard < 12);
+  }
 
   function buildChips() {
     const box = document.getElementById('p1-chips');
@@ -87,11 +107,12 @@
     c.appendChild(head);
 
     const opts = el('div', 'p1-opts');
-    q.o.forEach(function (text, k) {
+    // k = ตำแหน่งที่แสดง (ก ข ค ง), orig = ตัวเลือกจริงในคลังข้อสอบ
+    order[i].forEach(function (orig, k) {
       const b = el('button', 'p1-opt');
       b.type = 'button';
-      b.innerHTML = '<span class="p1-box">' + TH[k] + '</span><span>' + text + '</span>';
-      b.onclick = function () { choose(i, k); };
+      b.innerHTML = '<span class="p1-box">' + TH[k] + '</span><span>' + q.o[orig] + '</span>';
+      b.onclick = function () { choose(i, orig); };
       opts.appendChild(b);
     });
     c.appendChild(opts);
@@ -106,16 +127,20 @@
     cardEl.classList.add(correct ? 'done-ok' : 'done-no');
 
     Array.prototype.slice.call(cardEl.querySelectorAll('.p1-opt')).forEach(function (b, k) {
+      const orig = order[i][k];
       b.disabled = true;
-      if (k === picked) b.classList.add('marked', correct ? 'ok' : 'no');
-      else if (k === q.a) b.classList.add('reveal');
+      if (orig === picked) b.classList.add('marked', correct ? 'ok' : 'no');
+      else if (orig === q.a) b.classList.add('reveal');
       else b.classList.add('dim');
     });
 
     if (cardEl.querySelector('.p1-why')) return;
 
+    // ป้ายเฉลยต้องบอกตัวอักษรตามตำแหน่งที่แสดงอยู่จริง ไม่ใช่ตำแหน่งในคลัง
+    const letter = TH[order[i].indexOf(q.a)];
+
     const w = el('div', 'p1-why');
-    w.appendChild(el('span', 'p1-why-lbl', correct ? 'ถูกต้อง' : 'เฉลย · ข้อ ' + TH[q.a]));
+    w.appendChild(el('span', 'p1-why-lbl', correct ? 'ถูกต้อง' : 'เฉลย · ข้อ ' + letter));
     w.appendChild(el('div', null, q.e || ''));
 
     // ปุ่มกระโดดกลับไปยังนาทีที่อาจารย์อธิบายข้อนี้ในคลิป
@@ -130,9 +155,9 @@
     cardEl.appendChild(w);
   }
 
-  function choose(i, k) {
+  function choose(i, orig) {
     if (state[i] !== null) return;
-    state[i] = k;
+    state[i] = orig;
     paint(document.getElementById('p1-q' + (i + 1)), QUESTIONS[i], i);
     updateStats();
   }
@@ -182,6 +207,35 @@
   }
   syncBarOffset();
   window.addEventListener('resize', syncBarOffset);
+
+  const shuffleBtn = document.getElementById('p1-shuffle');
+
+  // สลับตำแหน่ง ก ข ค ง ของทุกข้อ โดยจำตำแหน่งเดิมบนจอไว้ ผู้ใช้จะได้ไม่ต้องเลื่อนหาข้อที่ค้างอยู่
+  function shuffleAll() {
+    const y = window.pageYOffset;
+    order.forEach(shuffleOne);
+    render();
+    window.scrollTo({ top: y });
+
+    shuffleBtn.classList.add('done');
+    clearTimeout(shuffleBtn._timer);
+    shuffleBtn._timer = setTimeout(function () {
+      shuffleBtn.classList.remove('done');
+    }, 700);
+  }
+
+  shuffleBtn.onclick = shuffleAll;
+
+  // ปุ่มลัด: กด S (หรือ ห ในแป้นภาษาไทย) เพื่อสลับตัวเลือกโดยไม่ต้องเลื่อนขึ้นไปหาปุ่ม
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    const tag = (e.target.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || e.target.isContentEditable) return;
+    if (e.key === 's' || e.key === 'S' || e.key === 'ห') {
+      e.preventDefault();
+      shuffleAll();
+    }
+  });
 
   document.getElementById('p1-reset').onclick = function () {
     state.fill(null);

@@ -16,6 +16,9 @@
   const order = QUESTIONS.map(function (q) {
     return q.o.map(function (_, k) { return k; });
   });
+  // ลำดับที่ใช้ "แสดง" ตัวข้อ (index ของคลังข้อสอบ) การสลับทำภายในบทเดียวกัน
+  // เพราะหน้านี้จัดกลุ่มตามบทและมีสรุปผลรายบท ข้ามบทไปมาจะอ่านไม่รู้เรื่อง
+  const qOrder = QUESTIONS.map(function (_, i) { return i; });
   let filter = 0;
 
   const el = function (t, c, h) {
@@ -81,9 +84,8 @@
     const shown = CHAPTERS.filter(function (c) { return filter === 0 || filter === c.n; });
 
     shown.forEach(function (ch) {
-      const idxs = QUESTIONS
-        .map(function (q, i) { return { q: q, i: i }; })
-        .filter(function (o) { return o.q.c === ch.n; });
+      // เรียงตาม qOrder เพื่อให้ลำดับข้อสลับได้ แต่ยังคงจัดกลุ่มตามบทเหมือนเดิม
+      const idxs = qOrder.filter(function (i) { return QUESTIONS[i].c === ch.n; });
 
       const head = el('div', 'p1-chap');
       head.appendChild(el('span', 'p1-chap-n', 'บทที่ ' + ch.n));
@@ -91,10 +93,11 @@
       head.appendChild(el('span', null, idxs.length + ' ข้อ'));
       main.appendChild(head);
 
-      idxs.forEach(function (o) { main.appendChild(card(o.q, o.i)); });
+      idxs.forEach(function (i) { main.appendChild(card(QUESTIONS[i], i)); });
     });
 
     updateStats();
+    syncBarOffset();
   }
 
   function card(q, i) {
@@ -203,37 +206,58 @@
   function syncBarOffset() {
     const header = document.querySelector('.page-header');
     if (!header) return;
-    document.documentElement.style.setProperty('--p1-bar-top', header.offsetHeight + 'px');
+    const root = document.documentElement.style;
+    root.setProperty('--p1-bar-top', header.offsetHeight + 'px');
+    // ความสูงของแถบเลือกบท ใช้เป็น scroll-margin ของรายการข้อ เวลากดกรองบทหรือสลับข้อ
+    // จะได้ไม่กระโดดไปจนหัวบทมุดอยู่ใต้แถบ
+    const bar = document.querySelector('.p1-bar');
+    if (bar) root.setProperty('--p1-bar-h', bar.offsetHeight + 'px');
   }
   syncBarOffset();
   window.addEventListener('resize', syncBarOffset);
 
   const shuffleBtn = document.getElementById('p1-shuffle');
+  const shuffleQBtn = document.getElementById('p1-shuffle-q');
+
+  // ไฟกระพริบสั้น ๆ บอกว่ากดติดแล้ว เพราะบางครั้งผลลัพธ์ใหม่ดูคล้ายของเดิม
+  function flash(btn) {
+    btn.classList.add('done');
+    clearTimeout(btn._timer);
+    btn._timer = setTimeout(function () { btn.classList.remove('done'); }, 700);
+  }
 
   // สลับตำแหน่ง ก ข ค ง ของทุกข้อ โดยจำตำแหน่งเดิมบนจอไว้ ผู้ใช้จะได้ไม่ต้องเลื่อนหาข้อที่ค้างอยู่
-  function shuffleAll() {
+  function shuffleOpts() {
     const y = window.pageYOffset;
     order.forEach(shuffleOne);
     render();
     window.scrollTo({ top: y });
-
-    shuffleBtn.classList.add('done');
-    clearTimeout(shuffleBtn._timer);
-    shuffleBtn._timer = setTimeout(function () {
-      shuffleBtn.classList.remove('done');
-    }, 700);
+    flash(shuffleBtn);
   }
 
-  shuffleBtn.onclick = shuffleAll;
+  // สลับลำดับข้อ (สลับทั้ง qOrder แต่ตอนแสดงกรองรายบทอยู่แล้ว ผลคือสุ่มภายในบท)
+  // ที่นี่พาขึ้นต้นรายการให้เลย เพราะเนื้อหาทั้งหน้าย้ายที่หมด ค้างจุดเดิมจะงงกว่า
+  function shuffleQuestions() {
+    shuffleOne(qOrder);
+    render();
+    document.getElementById('p1-main').scrollIntoView({ block: 'start' });
+    flash(shuffleQBtn);
+  }
 
-  // ปุ่มลัด: กด S (หรือ ห ในแป้นภาษาไทย) เพื่อสลับตัวเลือกโดยไม่ต้องเลื่อนขึ้นไปหาปุ่ม
+  shuffleBtn.onclick = shuffleOpts;
+  shuffleQBtn.onclick = shuffleQuestions;
+
+  // ปุ่มลัด: S = สลับตัวเลือก, Q = สลับข้อ (รับตัวอักษรแป้นไทยตำแหน่งเดียวกันด้วย)
   document.addEventListener('keydown', function (e) {
     if (e.ctrlKey || e.altKey || e.metaKey) return;
     const tag = (e.target.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'textarea' || e.target.isContentEditable) return;
     if (e.key === 's' || e.key === 'S' || e.key === 'ห') {
       e.preventDefault();
-      shuffleAll();
+      shuffleOpts();
+    } else if (e.key === 'q' || e.key === 'Q' || e.key === 'ๆ') {
+      e.preventDefault();
+      shuffleQuestions();
     }
   });
 

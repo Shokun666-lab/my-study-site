@@ -6,14 +6,30 @@
   <title>เข้าสู่เว็บไซต์เก็บข้อมูลการเรียน</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=DotGothic16&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/theme.js"></script>
+  <script src="assets/js/characters.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/animejs@4/dist/bundles/anime.umd.min.js"></script>
+  <script src="assets/js/mascot.js"></script>
+  <script src="assets/js/senpai.js"></script>
+  <script src="assets/js/motion.js"></script>
 </head>
-<body>
+<body data-mascot-line="ยินดีต้อนรับ! พิมพ์ชื่อไว้ เดี๋ยวเราจำได้ทั้งเทอมเลย" data-senpai-line="...ใหม่เหรอ. พิมพ์ชื่อไปสิ">
   <div class="gate-wrapper">
-    <div class="gate-card">
-      <h1>📚 เว็บไซต์เก็บข้อมูลการเรียน</h1>
-      <p class="subtitle">กรุณากรอกชื่อของคุณก่อนเข้าใช้งานเว็บไซต์</p>
+    <button type="button" id="theme-toggle" class="theme-toggle theme-toggle-floating" aria-label="Theme"><span class="theme-toggle-icon" aria-hidden="true"></span></button>
+    <div class="gate-card" data-reveal="hero">
+      <div class="gate-eyebrow">
+        <span class="led" aria-hidden="true"></span>SEER / ACCESS
+        <span class="jp-tag" lang="ja">認証</span>
+      </div>
+
+      <div class="gate-mascot" data-mascot-slot></div>
+
+      <h1>เว็บไซต์เก็บข้อมูลการเรียน</h1>
+      <p class="subtitle">กรอกชื่อของคุณก่อนเข้าใช้งาน</p>
 
       <form id="gate-form" class="gate-form" autocomplete="off">
         <input
@@ -29,7 +45,7 @@
 
       <div id="status-message" class="status-message" role="status" aria-live="polite"></div>
 
-      <a href="admin.html" class="empty-note" style="display: inline-block; margin-top: 20px; text-decoration: none;">สำหรับแอดมิน</a>
+      <a href="admin.html" class="empty-note gate-admin-link">สำหรับแอดมิน</a>
 
       <p class="gate-signature"><span class="site-footer-badge">⚡ SEER</span> อิเล็กทรอนิกส์อัจฉริยะและหุ่นยนต์ประยุกต์</p>
     </div>

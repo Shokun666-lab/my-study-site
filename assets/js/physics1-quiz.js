@@ -163,6 +163,12 @@
     state[i] = orig;
     paint(document.getElementById('p1-q' + (i + 1)), QUESTIONS[i], i);
     updateStats();
+
+    // SEER-01 เชียร์ตอนตอบถูก / เอียงคอตอนตอบผิด
+    // หน้านี้ทำได้ทีละหลายข้อรัวๆ จึงไม่ให้พูดทุกข้อ เดี๋ยวป้ายคำพูดกระพริบรบกวน
+    var correct = orig === QUESTIONS[i].a;
+    if (window.SeerMascot) window.SeerMascot.react(correct ? 'correct' : 'wrong');
+    if (window.SeerSenpai && !correct) window.SeerSenpai.react('wrong');
   }
 
   function updateStats() {

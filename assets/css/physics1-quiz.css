@@ -4,52 +4,31 @@
    เพื่อไม่ให้ไปชนกับสไตล์ส่วนกลางใน style.css
    --------------------------------------------------------------- */
 
+/* จานสีของหน้านี้ผูกกับโทเคนกลางใน style.css ทั้งหมด
+   → สลับโหมดสว่าง/มืดด้วยปุ่มเดียวกับทั้งเว็บ โดยไม่ต้องดูแลจานสีสองชุด */
 .p1 {
-  --paper: #edf1f4;
-  --grid: #d5dee6;
-  --card: #fbfcfd;
-  --ink: #132029;
-  --ink2: #546575;
-  --ink3: #8a99a6;
-  --blue: #0b5fa5;
-  --blue-soft: #deeaf6;
-  --green: #166f4e;
-  --green-soft: #dcede4;
-  --red: #b03626;
-  --red-soft: #f7e2de;
-  --amber: #c4831a;
-  --why-bg: #fdf8ee;
-  --why-ink: #4a4234;
-  --line: #c9d4de;
-  --rule: #2c3e4c;
+  --paper: var(--bg);
+  --grid: var(--border);
+  --card: var(--surface);
+  --ink: var(--text);
+  --ink2: var(--text-muted);
+  --ink3: color-mix(in srgb, var(--text-muted) 75%, var(--bg));
+  --blue: var(--primary);
+  --blue-soft: var(--primary-light);
+  --green: var(--success-text);
+  --green-soft: var(--success-bg);
+  --red: var(--danger-text);
+  --red-soft: var(--danger-bg);
+  --amber: var(--accent);
+  --why-bg: var(--accent-light);
+  --why-ink: var(--text);
+  --line: var(--border);
+  --rule: var(--border-strong);
 
-  font-family: 'IBM Plex Sans Thai', 'Noto Sans Thai', system-ui, sans-serif;
+  font-family: var(--font-body);
   color: var(--ink);
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
-}
-
-/* โหมดมืดของเว็บหลัก — สลับจานสีให้เข้ากัน แต่คงโครงดีไซน์เดิมไว้ */
-@media (prefers-color-scheme: dark) {
-  .p1 {
-    --paper: #151824;
-    --grid: #1e2231;
-    --card: #1b1d2b;
-    --ink: #e7eaf2;
-    --ink2: #a3adbe;
-    --ink3: #78829a;
-    --blue: #7fb3dc;
-    --blue-soft: #1d2b3b;
-    --green: #7fd0a9;
-    --green-soft: #17301f;
-    --red: #ff9186;
-    --red-soft: #3a2222;
-    --amber: #e0ac52;
-    --why-bg: #241f16;
-    --why-ink: #d9cfbc;
-    --line: #313548;
-    --rule: #313548;
-  }
 }
 
 .p1 * {
@@ -64,9 +43,9 @@
 
 /* ---------- หัวเรื่องชุดข้อสอบ ---------- */
 .p1-masthead {
-  background: #132029;
-  color: #edf1f4;
-  border-bottom: 4px solid #0b5fa5;
+  background: light-dark(#171233, #0d0a1c);
+  color: #ede9ff;
+  border-bottom: 4px solid var(--primary);
   border-radius: var(--radius) var(--radius) 0 0;
   padding: 34px 0 28px;
 }
@@ -76,7 +55,7 @@
   font-size: 11px;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: #7fb3dc;
+  color: var(--accent);
   margin-bottom: 10px;
 }
 
@@ -91,11 +70,12 @@
 
 .p1-masthead h1 em {
   font-style: normal;
-  color: #6fa8d6;
+  text-shadow: 0 0 14px rgba(0, 240, 255, 0.5);
+  color: #00f0ff;
 }
 
 .p1-sub {
-  color: #9eb3c2;
+  color: #9b93c4;
   font-size: 14px;
   margin: 12px 0 0;
   max-width: 52ch;
@@ -106,13 +86,13 @@
   flex-wrap: wrap;
   gap: 0;
   margin-top: 22px;
-  border-top: 1px solid #2c3e4c;
+  border-top: 1px solid #2a2247;
 }
 
 .p1-fact {
   padding: 12px 22px 4px 0;
   margin-right: 22px;
-  border-right: 1px solid #2c3e4c;
+  border-right: 1px solid #2a2247;
 }
 
 .p1-fact:last-child {
@@ -130,7 +110,7 @@
 
 .p1-fact span {
   font-size: 11px;
-  color: #8199a9;
+  color: #9b93c4;
   letter-spacing: 0.06em;
 }
 

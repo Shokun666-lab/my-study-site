@@ -94,6 +94,99 @@
 
   document.getElementById('refresh-logs-btn').addEventListener('click', loadLogs);
 
+  // ---------- ข้อความจากผู้ใช้ ----------
+
+  const FEEDBACK_TYPE_LABELS = {
+    question: 'สอบถาม',
+    suggest: 'แนะนำ',
+    bug: 'แจ้งปัญหา'
+  };
+
+  // ตัวเลขบนแท็บ = จำนวนข้อความที่ยังไม่ได้จัดการ จะได้เห็นทันทีว่ามีของใหม่
+  function updateUnreadBadge(items) {
+    const badge = document.getElementById('feedback-unread');
+    const unread = items.filter(function (f) { return f.status !== 'done'; }).length;
+    badge.textContent = String(unread);
+    badge.style.display = unread > 0 ? 'inline-block' : 'none';
+  }
+
+  async function loadFeedback() {
+    const container = document.getElementById('feedback-list-container');
+    container.innerHTML = '<p class="empty-note">กำลังโหลด...</p>';
+
+    try {
+      const result = await adminApiCall('get_feedback');
+      const items = result.items || [];
+      updateUnreadBadge(items);
+
+      if (items.length === 0) {
+        container.innerHTML = '<p class="empty-note">ยังไม่มีข้อความจากผู้ใช้</p>';
+        return;
+      }
+
+      container.innerHTML = '<div class="feedback-admin-list">' + items.map(function (f) {
+        const done = f.status === 'done';
+        return (
+          '<div class="feedback-item' + (done ? ' is-done' : '') + '">' +
+            '<div class="feedback-item-head">' +
+              '<span class="feedback-tag feedback-tag-' + escapeHtml(f.type) + '">' +
+                escapeHtml(FEEDBACK_TYPE_LABELS[f.type] || f.type) +
+              '</span>' +
+              '<strong>' + escapeHtml(f.name) + '</strong>' +
+              '<span class="empty-note">' + escapeHtml(formatTimestamp(f.createdAt)) + '</span>' +
+              (done ? '<span class="feedback-done-flag">จัดการแล้ว</span>' : '') +
+            '</div>' +
+            '<p class="feedback-item-body">' + escapeHtml(f.message) + '</p>' +
+            (f.contact ? '<p class="feedback-item-contact">ติดต่อกลับ: ' + escapeHtml(f.contact) + '</p>' : '') +
+            '<div class="admin-subject-actions">' +
+              '<button type="button" class="btn-secondary" data-feedback-toggle="' + escapeHtml(f.id) + '" data-next="' + (done ? 'new' : 'done') + '">' +
+                (done ? 'กลับเป็นยังไม่จัดการ' : 'ทำเสร็จแล้ว') +
+              '</button>' +
+              '<button type="button" class="btn-danger" data-feedback-delete="' + escapeHtml(f.id) + '">ลบ</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('') + '</div>';
+    } catch (err) {
+      console.error(err);
+      container.innerHTML = '<p class="empty-note">โหลดข้อความไม่สำเร็จ: ' + escapeHtml(err.message || '') + '</p>';
+    }
+  }
+
+  document.getElementById('refresh-feedback-btn').addEventListener('click', loadFeedback);
+
+  document.getElementById('feedback-list-container').addEventListener('click', async function (e) {
+    const toggleBtn = e.target.closest('[data-feedback-toggle]');
+    const deleteBtn = e.target.closest('[data-feedback-delete]');
+
+    if (toggleBtn) {
+      toggleBtn.disabled = true;
+      try {
+        await adminApiCall('set_feedback_status', {
+          id: toggleBtn.dataset.feedbackToggle,
+          newStatus: toggleBtn.dataset.next
+        });
+        await loadFeedback();
+      } catch (err) {
+        console.error(err);
+        toggleBtn.disabled = false;
+      }
+      return;
+    }
+
+    if (deleteBtn) {
+      if (!window.confirm('ลบข้อความนี้ถาวร?')) return;
+      deleteBtn.disabled = true;
+      try {
+        await adminApiCall('delete_feedback', { id: deleteBtn.dataset.feedbackDelete });
+        await loadFeedback();
+      } catch (err) {
+        console.error(err);
+        deleteBtn.disabled = false;
+      }
+    }
+  });
+
   // ---------- จัดการวิชา: รายการวิชา ----------
 
   async function loadSubjectsList() {
@@ -634,6 +727,7 @@
   // ---------- เริ่มต้นโหลดข้อมูล ----------
 
   loadLogs();
+  loadFeedback();
   loadSubjectsList();
   loadGuideList();
   loadAllQuizzesAndRender();

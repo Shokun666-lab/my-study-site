@@ -153,10 +153,20 @@
       app.querySelectorAll('.quiz-choice').forEach(function (btn) {
         btn.addEventListener('click', function () {
           const choiceIndex = parseInt(btn.dataset.choice, 10);
+          const correct = choiceIndex === q.answerIndex;
           session.answered = true;
           session.selected = choiceIndex;
-          if (choiceIndex === q.answerIndex) session.score++;
+          if (correct) session.score++;
           renderQuestion();
+
+          // SEER-01 เชียร์ตอนตอบถูก / เอียงคอตอนตอบผิด (ไม่มีตัวละครก็ข้ามไป)
+          if (window.SeerMascot) {
+            window.SeerMascot.react(correct ? 'correct' : 'wrong');
+            window.SeerMascot.say(correct ? 'ถูกต้อง! ไปข้อต่อไปเลย' : 'ยังไม่ถูก อ่านเฉลยก่อนนะ');
+          }
+
+          // รุ่นพี่รินพูดเฉพาะตอนตอบผิด — ตอบถูกเธอปล่อยให้หุ่นชมไปคนเดียว
+          if (window.SeerSenpai && !correct) window.SeerSenpai.react('wrong');
         });
       });
     } else {

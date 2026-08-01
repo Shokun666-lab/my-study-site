@@ -35,6 +35,7 @@
           '<div class="subject-icon">' + subject.icon + '</div>' +
           '<div class="subject-title">' + subject.title + '</div>' +
           '<div class="subject-desc">' + (subject.description || '') + '</div>' +
+          (subject.term ? '<span class="subject-term">' + getTermLabel(subject.term) + '</span>' : '') +
         '</a>'
       );
     }).join('');

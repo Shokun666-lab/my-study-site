@@ -6,12 +6,21 @@
   <title>รายวิชาทั้งหมด - เว็บไซต์เก็บข้อมูลการเรียน</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=DotGothic16&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/theme.js"></script>
+  <script src="assets/js/characters.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/animejs@4/dist/bundles/anime.umd.min.js"></script>
+  <script src="assets/js/mascot.js"></script>
+  <script src="assets/js/feedback.js"></script>
+  <script src="assets/js/senpai.js"></script>
+  <script src="assets/js/motion.js"></script>
   <script src="assets/js/config.js"></script>
   <script src="assets/js/guard.js"></script>
 </head>
-<body>
+<body data-mascot-line="สวัสดี {name}! วันนี้จะลุยวิชาไหนดี" data-senpai-line="มาแล้วก็เลือกวิชาไป อย่ามัวยืน">
   <header class="page-header">
     <div class="brand">📚 เว็บไซต์เก็บข้อมูลการเรียน <span class="seer-badge">⚡ SEER</span></div>
     <nav class="page-nav">
@@ -21,6 +30,7 @@
       <a href="quiz.html">📝 แบบทดสอบ</a>
     </nav>
     <div class="user-info">
+      <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Theme"><span class="theme-toggle-icon" aria-hidden="true"></span></button>
       <span id="admin-badge" class="admin-badge" style="display:none">แอดมิน</span>
       <a href="admin-dashboard.html" id="admin-dashboard-link" class="admin-link" style="display:none">แผงควบคุม</a>
       <span id="greeting"></span>
@@ -29,7 +39,8 @@
   </header>
 
   <main class="container">
-    <div class="home-intro">
+    <div class="home-intro" data-eyebrow="SEER / CURRICULUM INDEX" data-reveal="hero">
+      <span class="hero-jp" lang="ja">科目</span>
       <h1>รายวิชาของฉัน</h1>
       <p>เลือกปี/เทอมเพื่อกรองรายวิชา แล้วเลือกวิชาที่ต้องการดูเนื้อหา คลิปวิดีโอ ไฟล์เอกสาร และคำแนะนำข้อสอบ</p>
     </div>

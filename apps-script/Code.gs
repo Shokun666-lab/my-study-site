@@ -38,8 +38,22 @@ function doPost(e) {
   if (action === "get_quizzes") return handleGetQuizzes_(data);
   if (action === "save_quiz") return handleSaveQuiz_(data);
   if (action === "delete_quiz") return handleDeleteQuiz_(data);
+  if (action === "submit_feedback") return handleSubmitFeedback_(data);
+  if (action === "get_feedback") return handleGetFeedback_(data);
+  if (action === "set_feedback_status") return handleSetFeedbackStatus_(data);
+  if (action === "delete_feedback") return handleDeleteFeedback_(data);
 
-  // ไม่มี action หรือ action ไม่รู้จัก = คำขอตรวจสอบชื่อ/IP แบบเดิม (จากหน้าแรกของเว็บ)
+  // มี action มาแต่ไม่รู้จัก = เว็บฝั่งหน้าบ้านใหม่กว่าโค้ดชุดนี้ (ยังไม่ได้ Deploy เวอร์ชันใหม่)
+  // ต้องตอบกลับว่าไม่รู้จักไปตรงๆ ห้ามตกไปที่ handleVerify_
+  // ไม่งั้นทุกคำขอที่ไม่รู้จักจะถูกบันทึกเป็นแถวขยะในชีท Logs และหน้าบ้านจะเข้าใจผิดว่าสำเร็จ
+  if (action) {
+    return jsonResponse_({
+      status: "unknown_action",
+      message: "เซิร์ฟเวอร์ยังไม่รู้จักคำสั่ง '" + action + "' — กรุณา Deploy Apps Script เวอร์ชันใหม่"
+    });
+  }
+
+  // ไม่มี action เลย = คำขอตรวจสอบชื่อ/IP แบบเดิม (จากหน้าแรกของเว็บ)
   return handleVerify_(data);
 }
 
@@ -428,6 +442,139 @@ function handleDeleteQuiz_(data) {
 }
 
 
+// ---------- ส่วนที่ 5.8: ข้อความจากผู้ใช้ (เก็บในชีทชื่อ "Feedback") ----------
+
+// ความยาวข้อความสูงสุดที่ยอมรับ (ต้องตรงกับ MAX_LEN ใน assets/js/feedback.js)
+var FEEDBACK_MAX_LEN = 1000;
+
+// ต้องรอกี่วินาที ก่อนที่คนเดิมจะส่งข้อความใหม่ได้ (กันกดรัวและกันสแปม)
+var FEEDBACK_COOLDOWN_SECONDS = 20;
+
+// ใครก็ส่งได้ ไม่ต้องใช้รหัสผ่าน (เป็นช่องทางให้ผู้ใช้ทั่วไปคุยกับแอดมิน)
+function handleSubmitFeedback_(data) {
+  var message = String(data.message || "").trim();
+  var name = String(data.name || "").trim() || "ไม่ระบุชื่อ";
+
+  if (!message) {
+    return jsonResponse_({ status: "error", message: "กรุณาเขียนข้อความก่อนส่ง" });
+  }
+  if (message.length > FEEDBACK_MAX_LEN) {
+    return jsonResponse_({ status: "error", message: "ข้อความยาวเกิน " + FEEDBACK_MAX_LEN + " ตัวอักษร" });
+  }
+
+  // กันกดส่งรัว ๆ โดยดูจากชื่อผู้ส่ง (เว็บนี้ไม่มีระบบล็อกอินจริง จึงกันได้เท่านี้)
+  var cache = CacheService.getScriptCache();
+  var key = "feedback_" + name;
+  if (cache.get(key)) {
+    return jsonResponse_({ status: "error", message: "เพิ่งส่งไปเมื่อครู่ กรุณารอสักครู่ก่อนส่งใหม่" });
+  }
+  cache.put(key, "1", FEEDBACK_COOLDOWN_SECONDS);
+
+  // รับเฉพาะประเภทที่รู้จัก ค่าอื่นถือเป็น "สอบถาม"
+  // (คำขอถูกส่งมาจากหน้าเว็บได้โดยตรง จึงเชื่อค่าที่ส่งมาไม่ได้)
+  var type = String(data.type || "");
+  if (type !== "question" && type !== "suggest" && type !== "bug") type = "question";
+
+  var sheet = getFeedbackSheet_();
+  var id = Utilities.getUuid();
+
+  var rowValues = [
+    id,
+    name,
+    type,
+    message,
+    String(data.contact || "").slice(0, 120),
+    "new",          // สถานะ: new = ยังไม่ได้อ่าน, done = จัดการแล้ว
+    new Date()
+  ];
+
+  var targetRow = sheet.getLastRow() + 1;
+  var range = sheet.getRange(targetRow, 1, 1, rowValues.length);
+  // บังคับเป็นข้อความล้วน (ยกเว้น createdAt) กัน Sheets แปลงข้อความเป็นวันที่/สูตรเอง
+  range.setNumberFormats([["@", "@", "@", "@", "@", "@", "General"]]);
+  range.setValues([rowValues]);
+
+  return jsonResponse_({ status: "ok", id: id });
+}
+
+// อ่านข้อความทั้งหมด (ใหม่สุดอยู่บน) เฉพาะแอดมิน
+function handleGetFeedback_(data) {
+  if (!isValidAdminPassword_(data.password)) {
+    return jsonResponse_({ status: "invalid", message: "รหัสผ่านไม่ถูกต้อง" });
+  }
+
+  var sheet = getFeedbackSheet_();
+  var lastRow = sheet.getLastRow();
+  var items = [];
+
+  if (lastRow >= 2) {
+    var values = sheet.getRange(2, 1, lastRow - 1, 7).getValues();
+    for (var i = values.length - 1; i >= 0; i--) {
+      var row = values[i];
+      if (!row[0]) continue;
+
+      items.push({
+        id: String(row[0]),
+        name: String(row[1]),
+        type: String(row[2]),
+        message: String(row[3]),
+        contact: String(row[4]),
+        status: String(row[5] || "new"),
+        createdAt: row[6] ? new Date(row[6]).toISOString() : ""
+      });
+    }
+  }
+
+  return jsonResponse_({ status: "ok", items: items });
+}
+
+// เปลี่ยนสถานะข้อความเป็น new / done เฉพาะแอดมิน
+function handleSetFeedbackStatus_(data) {
+  if (!isValidAdminPassword_(data.password)) {
+    return jsonResponse_({ status: "invalid", message: "รหัสผ่านไม่ถูกต้อง" });
+  }
+
+  var newStatus = data.newStatus === "done" ? "done" : "new";
+  var rowIndex = findFeedbackRow_(data.id);
+  if (rowIndex === -1) {
+    return jsonResponse_({ status: "error", message: "ไม่พบข้อความนี้" });
+  }
+
+  var sheet = getFeedbackSheet_();
+  sheet.getRange(rowIndex, 6).setNumberFormat("@");
+  sheet.getRange(rowIndex, 6).setValue(newStatus);
+
+  return jsonResponse_({ status: "ok" });
+}
+
+// ลบข้อความ เฉพาะแอดมิน
+function handleDeleteFeedback_(data) {
+  if (!isValidAdminPassword_(data.password)) {
+    return jsonResponse_({ status: "invalid", message: "รหัสผ่านไม่ถูกต้อง" });
+  }
+
+  var rowIndex = findFeedbackRow_(data.id);
+  if (rowIndex !== -1) getFeedbackSheet_().deleteRow(rowIndex);
+
+  return jsonResponse_({ status: "ok" });
+}
+
+// คืนเลขแถวจริงในชีทของข้อความ id นั้น (คืน -1 ถ้าไม่เจอ)
+function findFeedbackRow_(id) {
+  if (!id) return -1;
+
+  var sheet = getFeedbackSheet_();
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) return -1;
+
+  var ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+  for (var i = 0; i < ids.length; i++) {
+    if (String(ids[i][0]) === String(id)) return i + 2; // +2 เพราะข้อมูลเริ่มแถว 2
+  }
+  return -1;
+}
+
+
 // ---------- ส่วนที่ 6: ฟังก์ชันช่วยเหลือทั่วไป ----------
 
 function jsonResponse_(obj) {
@@ -479,6 +626,17 @@ function getQuizSheet_() {
   if (!sheet) {
     sheet = ss.insertSheet("Quizzes");
     sheet.appendRow(["id", "subjectId", "question", "choices", "answerIndex", "explanation", "updatedAt"]);
+  }
+  return sheet;
+}
+
+// หาแท็บชื่อ "Feedback" (ข้อความจากผู้ใช้) ถ้ายังไม่มีให้สร้างใหม่พร้อมหัวตาราง
+function getFeedbackSheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName("Feedback");
+  if (!sheet) {
+    sheet = ss.insertSheet("Feedback");
+    sheet.appendRow(["id", "name", "type", "message", "contact", "status", "createdAt"]);
   }
   return sheet;
 }

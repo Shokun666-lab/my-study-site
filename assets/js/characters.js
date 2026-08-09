@@ -8,7 +8,8 @@
    ให้ <html> ก่อนหน้าเว็บวาด ไม่งั้นตัวละครจะแวบให้เห็นก่อนแล้วค่อยหาย
 
    สถานะเก็บที่ localStorage คีย์ 'seer-characters' ('on' | 'off')
-   ค่าเริ่มต้นคือเปิด
+   ค่าเริ่มต้นคือ "ปิด" — คนที่เพิ่งเข้าเว็บครั้งแรกจะไม่เจอตัวละครลอยมากวน
+   และไม่ต้องมานั่งหาวิธีปิด ใครอยากได้ค่อยกดปุ่มเปิดเอง (แล้วระบบจะจำไว้ให้)
    =============================================================== */
 (function (global) {
   'use strict';
@@ -18,14 +19,15 @@
 
   function stored() {
     try {
-      return localStorage.getItem(KEY) === 'off' ? 'off' : 'on';
+      // ต้องเคยกดเปิดเองเท่านั้นถึงจะได้ 'on' — ไม่มีค่าเก็บไว้ = ปิด
+      return localStorage.getItem(KEY) === 'on' ? 'on' : 'off';
     } catch (err) {
-      return 'on'; // โหมดส่วนตัวอ่านไม่ได้ → ถือว่าเปิด
+      return 'off'; // โหมดส่วนตัวอ่านไม่ได้ → ถือว่าปิด
     }
   }
 
   function isOn() {
-    return root.getAttribute('data-characters') !== 'off';
+    return root.getAttribute('data-characters') === 'on';
   }
 
   function apply(state) {

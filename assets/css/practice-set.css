@@ -647,3 +647,216 @@
   font-family: var(--font-mono);
   font-size: 0.95em;
 }
+
+/* ---------- ส่วนเสริมของชุดแคลคูลัส ----------
+   ชุดนี้ไม่ใช่ปรนัย เป็นโจทย์เขียนตอบที่มี "คำใบ้ → เฉลย" ให้เปิดเอง
+   จึงต้องมีป้ายระดับความยาก แถวปุ่มเปิดเฉลย และช่องติ๊กว่าทำแล้ว
+   ที่เหลือ (พื้นกระดาษ หัวบท การ์ดข้อ กล่องเฉลย แถบสรุป) ใช้ของกลางร่วมกับสองชุดแรก */
+
+/* นิพจน์คณิตศาสตร์ในเนื้อโจทย์ — คลังข้อสอบครอบด้วยแท็ก <m> */
+.p1 m {
+  font-family: var(--font-mono);
+  font-size: 0.94em;
+  white-space: nowrap;
+  background: color-mix(in srgb, var(--blue) 9%, transparent);
+  padding: 0 3px;
+  border-radius: 2px;
+}
+
+.p1 sup,
+.p1 sub {
+  font-size: 0.72em;
+}
+
+/* คำอธิบายหัวข้อย่อยใต้หัวบท */
+.p1-sub-note {
+  margin: -8px 0 16px;
+  font-size: 13px;
+  color: var(--ink3);
+}
+
+/* ป้ายระดับ/ประเภท วางเหนือโจทย์ */
+.p1-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 9px;
+}
+
+.p1-tag {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  padding: 1px 7px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  color: var(--ink3);
+}
+
+.p1-tag.is-easy { color: var(--green); }
+.p1-tag.is-mid { color: var(--blue); }
+.p1-tag.is-hard { color: var(--red); }
+
+/* แถวปุ่มใต้โจทย์: คำใบ้ / เฉลย / ติ๊กว่าทำแล้ว */
+.p1-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: 38px;
+}
+
+@media (max-width: 520px) {
+  .p1-acts { margin-left: 0; }
+}
+
+.p1-act {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--ink2);
+  padding: 5px 11px;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: 0.12s;
+}
+
+.p1-act:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.p1-act[aria-expanded="true"] {
+  border-color: var(--blue);
+  color: var(--blue);
+  background: var(--blue-soft);
+}
+
+/* ปุ่มเฉลยใช้สีเดียวกับขอบกล่องเฉลย จะได้เห็นว่าปุ่มไหนเปิดอะไร */
+.p1-act.is-ans:hover,
+.p1-act.is-ans[aria-expanded="true"] {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+
+.p1-act.is-ans[aria-expanded="true"] {
+  background: var(--why-bg);
+}
+
+.p1-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+  font-size: 12.5px;
+  color: var(--ink2);
+  cursor: pointer;
+  user-select: none;
+}
+
+.p1-check input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--green);
+  cursor: pointer;
+}
+
+/* ข้อที่ทำแล้ว: หรี่ลงแต่ยังอ่านได้ พร้อมขีดฆ่าเลขข้อเหมือนไล่เช็กในสมุด */
+.p1-q.is-done {
+  opacity: 0.62;
+}
+
+.p1-q.is-done .p1-q-n {
+  text-decoration: line-through;
+}
+
+.p1-q.is-done:hover,
+.p1-q.is-done:focus-within {
+  opacity: 1;
+}
+
+/* กล่องคำใบ้ ใช้โครงเดียวกับกล่องเฉลยแต่เป็นโทนน้ำเงิน เพื่อไม่ให้สับสนกับเฉลยจริง */
+.p1-why.is-hint {
+  border-left-color: var(--blue);
+  background: var(--blue-soft);
+}
+
+.p1-why.is-hint .p1-why-lbl {
+  color: var(--blue);
+}
+
+/* แถวตัวกรองที่สอง (ระดับ/ประเภท) — ชิปกลุ่มเดียวกับแถวบท แต่มีป้ายกำกับข้างหน้า */
+.p1-filters {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  order: 3;
+  flex: 1 0 100%;
+  width: 100%;
+}
+
+.p1-flab {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  margin-right: 2px;
+}
+
+.p1-flab + .p1-chip { margin-right: 0; }
+
+.p1-flab:not(:first-child) { margin-left: 10px; }
+
+/* จอมือถือ: ให้แถวตัวกรองเลื่อนแนวนอนแทนการตัดบรรทัด
+   แถบนี้ลอยติดขอบบน ถ้าปล่อยให้สูง 4-5 บรรทัดจะกินจอไปครึ่งหนึ่ง เหลือที่อ่านโจทย์นิดเดียว */
+@media (max-width: 560px) {
+  .p1-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    padding-bottom: 2px;
+  }
+
+  .p1-filters .p1-chip {
+    padding: 5px 9px;
+    font-size: 12px;
+  }
+
+  .p1-flab:not(:first-child) { margin-left: 6px; }
+
+  .p1-act { padding: 6px 8px; }
+}
+
+/* ข้อความตอนกรองแล้วไม่เหลือข้อไหนเลย */
+.p1-empty {
+  padding: 48px 0;
+  text-align: center;
+  color: var(--ink3);
+  font-size: 14px;
+}
+
+/* หน้าพิมพ์: เอาแถบควบคุม ปุ่ม และหัวเว็บออก แล้วกางเฉลยทุกข้อ */
+@media print {
+  .page-header,
+  .site-footer,
+  .back-link,
+  .p1-bar,
+  .p1-acts,
+  .p1-masthead { display: none !important; }
+
+  .p1-body {
+    background: #fff;
+    border: none;
+  }
+
+  .p1-why[hidden] { display: block !important; }
+
+  .p1-q {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

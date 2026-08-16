@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>แบบฝึกหัด แคลคูลัสวิศวกรรม 1 — 117 ข้อ - เว็บไซต์เก็บข้อมูลการเรียน</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%90%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pad:#E8EEE2; --grid:#C9D8C0; --rule:#3F5B37; --graphite:#24272A;
+  --redpen:#B23A2E; --blue:#2A4E7C; --faint:#6E7A68;
+  --cell:24px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; color:var(--graphite);
+  font-family:"IBM Plex Sans Thai",system-ui,sans-serif; font-size:16px; line-height:1.75;
+  background-color:var(--pad);
+  background-image:
+    repeating-linear-gradient(to bottom, var(--grid) 0 1px, transparent 1px var(--cell)),
+    repeating-linear-gradient(to right, var(--grid) 0 1px, transparent 1px var(--cell));
+  background-position:0 0;
+}
+.sheet{max-width:900px;margin:0 auto;padding:0 20px 100px}
+
+/* ── title block ── */
+.tb{border:2px solid var(--rule);margin-top:32px;background:rgba(232,238,226,.94)}
+.tb-top{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--rule)}
+.tb-main{flex:1 1 300px;padding:20px 22px;border-right:1px solid var(--rule)}
+.eyebrow{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--faint);margin:0 0 6px}
+h1{font-family:"Chakra Petch",sans-serif;font-weight:700;font-size:clamp(26px,5.5vw,40px);
+  line-height:1.15;margin:0;letter-spacing:-.01em}
+.tb-main p{margin:10px 0 0;font-size:14.5px;color:var(--faint);max-width:46ch}
+.tb-fields{flex:0 0 auto;display:flex;flex-direction:column;min-width:180px}
+.fld{padding:9px 16px;border-bottom:1px solid var(--rule);flex:1;display:flex;
+  flex-direction:column;justify-content:center}
+.fld:last-child{border-bottom:0}
+.fld b{display:block;font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--faint);font-weight:400}
+.fld span{font-family:"Chakra Petch",sans-serif;font-weight:600;font-size:20px;line-height:1.3}
+.bar{height:14px;display:flex;background:rgba(63,91,55,.09)}
+.bar i{display:block;background:var(--rule);width:0;transition:width .35s ease}
+
+/* ── filters ── */
+.filters{position:sticky;top:0;z-index:20;background:rgba(232,238,226,.97);
+  backdrop-filter:blur(4px);border-bottom:2px solid var(--rule);
+  margin:0 -20px;padding:12px 20px 13px}
+.frow{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-bottom:7px}
+.frow:last-child{margin-bottom:0}
+.flab{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--faint);margin-right:3px;min-width:38px}
+button{font-family:inherit;font-size:14px;color:var(--graphite);cursor:pointer;
+  background:transparent;border:1px solid var(--rule);padding:3px 12px;border-radius:0;
+  transition:background .12s,color .12s}
+button:hover{background:rgba(63,91,55,.11)}
+button.on{background:var(--rule);color:var(--pad);border-color:var(--rule)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.ghost{border-color:var(--faint);color:var(--faint);font-size:13px;padding:3px 10px}
+
+/* ── chapter ── */
+.chap{margin-top:56px}
+.chap-h{border-top:3px solid var(--rule);border-bottom:1px solid var(--rule);
+  padding:12px 0 11px;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px}
+.chap-n{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.16em;
+  color:var(--redpen);text-transform:uppercase}
+.chap-h h2{font-family:"Chakra Petch",sans-serif;font-weight:600;font-size:clamp(20px,3.6vw,27px);
+  margin:0;flex:1 1 auto;letter-spacing:-.005em}
+.chap-h em{font-style:normal;font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--faint)}
+.chap-sub{font-size:13.5px;color:var(--faint);margin:8px 0 0}
+
+/* ── problem ── */
+.p{display:flex;gap:0;border-bottom:1px solid rgba(63,91,55,.28);padding:22px 0}
+.gut{flex:0 0 72px;border-right:1px solid rgba(63,91,55,.28);padding-right:16px;text-align:right}
+.num{font-family:"IBM Plex Mono",monospace;font-size:19px;font-weight:500;color:var(--rule);
+  display:block;line-height:1.2}
+.chk{margin-top:10px}
+.chk input{width:17px;height:17px;accent-color:var(--rule);cursor:pointer}
+.body{flex:1 1 auto;padding-left:20px;min-width:0}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px}
+.tag{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.1em;
+  text-transform:uppercase;padding:1px 7px;border:1px solid currentColor}
+.t-easy{color:var(--rule)} .t-mid{color:var(--blue)} .t-hard{color:var(--redpen)}
+.t-type{color:var(--faint)}
+.q{margin:0 0 14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.reveal{margin-top:14px;padding:12px 0 12px 16px;font-size:15px}
+.reveal.hint{border-left:2px solid var(--blue)}
+.reveal.ans{border-left:2px solid var(--redpen)}
+.rl{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.16em;
+  text-transform:uppercase;display:block;margin-bottom:5px}
+.hint .rl{color:var(--blue)} .ans .rl{color:var(--redpen)}
+.p.done .gut,.p.done .body{opacity:.42}
+.p.done .num{text-decoration:line-through}
+
+m{font-family:"IBM Plex Mono",monospace;font-size:.94em;white-space:nowrap;
+  background:rgba(63,91,55,.07);padding:0 3px}
+sup,sub{font-size:.72em}
+.empty{padding:60px 0;text-align:center;color:var(--faint);font-size:15px}
+
+/* ── ลิงก์กลับไปหน้าแบบทดสอบของเว็บหลัก (ใช้สไตล์กระดาษกราฟของหน้านี้ ไม่ดึง style.css มาเพราะชนกัน) ── */
+.backbar{display:flex;align-items:center;gap:10px;padding-top:22px}
+.backbar a{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:12px;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--rule);text-decoration:none;
+  border:1px solid var(--rule);padding:5px 12px;transition:background .12s,color .12s}
+.backbar a:hover{background:var(--rule);color:var(--pad)}
+footer{margin-top:64px;border-top:1px solid var(--rule);padding-top:16px;
+  font-size:13px;color:var(--faint)}
+
+@media (max-width:620px){
+  body{--cell:20px;font-size:15.5px}
+  .sheet{padding:0 14px 80px}
+  .filters{margin:0 -14px;padding:10px 14px 11px}
+  .tb-main{border-right:0;border-bottom:1px solid var(--rule);flex:1 1 100%}
+  .tb-fields{flex-direction:row;width:100%}
+  .fld{border-bottom:0;border-right:1px solid var(--rule);flex:1;padding:8px 12px}
+  .fld:last-child{border-right:0}
+  .p{flex-direction:column}
+  .gut{flex:none;border-right:0;padding:0 0 8px;text-align:left;display:flex;
+    align-items:center;gap:14px}
+  .chk{margin-top:0}
+  .body{padding-left:0}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{
+  body{background:#fff;color:#000}
+  .filters,.acts,.chk,.bar,footer,.backbar{display:none}
+  .p{break-inside:avoid;page-break-inside:avoid}
+  .reveal{display:block!important}
+}
+</style>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/guard.js"></script>
+</head>
+<body>
+<div class="sheet">
+
+<div class="backbar"><a href="quiz.html">← กลับไปหน้าแบบทดสอบ</a></div>
+
+<div class="tb">
+  <div class="tb-top">
+    <div class="tb-main">
+      <p class="eyebrow">แบบฝึกหัด / problem set</p>
+      <h1>แคลคูลัสวิศวกรรม 1</h1>
+      <p>โจทย์ทั้งหมด 117 ข้อ เรียงตามลำดับบทเรียน คละระดับง่าย ปานกลาง และยาก
+         คิดเองก่อนเปิดคำใบ้ เปิดเฉลยเป็นอย่างสุดท้าย</p>
+    </div>
+    <div class="tb-fields">
+      <div class="fld"><b>โจทย์คำนวณ</b><span>86 ข้อ</span></div>
+      <div class="fld"><b>โจทย์ปัญหา</b><span>31 ข้อ</span></div>
+      <div class="fld"><b>ทำแล้ว</b><span id="tally">0 / 117</span></div>
+    </div>
+  </div>
+  <div class="bar"><i id="barfill"></i></div>
+</div>
+
+<div class="filters">
+  <div class="frow"><span class="flab">บท</span><span id="f-ch"></span></div>
+  <div class="frow"><span class="flab">ระดับ</span><span id="f-diff"></span>
+    <span class="flab" style="margin-left:12px">ประเภท</span><span id="f-type"></span></div>
+  <div class="frow"><span class="flab">มุมมอง</span>
+    <button class="ghost" onclick="closeAll()">ปิดเฉลยทั้งหมด</button>
+    <button class="ghost" onclick="hideDone()" id="hd">ซ่อนข้อที่ทำแล้ว</button>
+    <button class="ghost" onclick="resetAll()">ล้างความคืบหน้า</button>
+    <button class="ghost" onclick="window.print()">พิมพ์</button>
+  </div>
+</div>
+
+<main id="list"></main>
+
+<footer>ทำผิดคือส่วนหนึ่งของการเรียน ข้อไหนติดสองรอบให้จดไว้แล้วกลับมาทำใหม่พรุ่งนี้
+— ความคืบหน้าถูกบันทึกอัตโนมัติ</footer>
+</div>
+
+<script>
+const P = [{"n": 1, "ch": 1, "type": "calc", "diff": "easy", "q": "กำหนด <m>f(x) = 3x<sup>2</sup> − 5x + 2</m> จงหา <m>f(−2)</m>", "hint": "แทน x ด้วย −2 ตรง ๆ ระวังเครื่องหมายตอนยกกำลังสอง", "ans": "<m>f(−2) = 3(4) − 5(−2) + 2 = 12 + 10 + 2 = 24</m>"}, {"n": 2, "ch": 1, "type": "calc", "diff": "easy", "q": "จงหาโดเมนของ <m>f(x) = √(x − 4)</m>", "hint": "ในรากที่สอง สิ่งที่อยู่ข้างในต้องไม่ติดลบ", "ans": "ต้องการ <m>x − 4 ≥ 0</m> → <m>x ≥ 4</m><br>โดเมนคือ <m>[4, ∞)</m>"}, {"n": 3, "ch": 1, "type": "calc", "diff": "easy", "q": "จงหาโดเมนของ <m>f(x) = (x + 1)/(x<sup>2</sup> − 9)</m>", "hint": "ตัวส่วนห้ามเป็นศูนย์ แยกตัวประกอบตัวส่วนก่อน", "ans": "<m>x<sup>2</sup> − 9 = (x−3)(x+3) ≠ 0</m> → <m>x ≠ 3</m> และ <m>x ≠ −3</m><br>โดเมน: <m>ℝ − {−3, 3}</m>"}, {"n": 4, "ch": 1, "type": "calc", "diff": "easy", "q": "จงหาเรนจ์ของ <m>f(x) = x<sup>2</sup> − 6x + 11</m>", "hint": "จัดให้เป็นกำลังสองสมบูรณ์ แล้วดูว่าค่าต่ำสุดคือเท่าไร", "ans": "<m>f(x) = (x − 3)<sup>2</sup> + 2</m><br>เนื่องจาก <m>(x−3)<sup>2</sup> ≥ 0</m> เสมอ จึงได้ <m>f(x) ≥ 2</m><br>เรนจ์คือ <m>[2, ∞)</m>"}, {"n": 5, "ch": 1, "type": "calc", "diff": "mid", "q": "กำหนด <m>f(x) = 2x − 1</m> และ <m>g(x) = x<sup>2</sup> + 3</m> จงหา <m>(f∘g)(x)</m> และ <m>(g∘f)(x)</m>", "hint": "<m>(f∘g)(x)</m> หมายถึง <m>f(g(x))</m> คือเอา g ทั้งก้อนไปแทนตำแหน่ง x ใน f", "ans": "<m>(f∘g)(x) = f(x<sup>2</sup>+3) = 2(x<sup>2</sup>+3) − 1 = 2x<sup>2</sup> + 5</m><br><m>(g∘f)(x) = g(2x−1) = (2x−1)<sup>2</sup> + 3 = 4x<sup>2</sup> − 4x + 4</m><br>สังเกตว่าทั้งสองไม่เท่ากัน การประกอบฟังก์ชันสลับที่ไม่ได้"}, {"n": 6, "ch": 1, "type": "calc", "diff": "mid", "q": "กำหนด <m>f(x) = (3x − 2)/(x + 5)</m> จงหา <m>f<sup>−1</sup>(x)</m>", "hint": "ให้ y = f(x) แล้วแก้สมการหา x ในรูปของ y จากนั้นสลับตัวแปร", "ans": "<m>y(x+5) = 3x − 2</m> → <m>yx + 5y = 3x − 2</m><br><m>x(y − 3) = −2 − 5y</m> → <m>x = (5y + 2)/(3 − y)</m><br>ดังนั้น <m>f<sup>−1</sup>(x) = (5x + 2)/(3 − x)</m>, <m>x ≠ 3</m>"}, {"n": 7, "ch": 1, "type": "calc", "diff": "mid", "q": "<m>f(x) = x<sup>3</sup> − 4x</m> เป็นฟังก์ชันคู่ ฟังก์ชันคี่ หรือไม่เป็นทั้งสองอย่าง", "hint": "หา f(−x) ออกมาก่อน แล้วเทียบกับ f(x) และ −f(x)", "ans": "<m>f(−x) = (−x)<sup>3</sup> − 4(−x) = −x<sup>3</sup> + 4x = −(x<sup>3</sup> − 4x) = −f(x)</m><br>เป็น <b>ฟังก์ชันคี่</b> กราฟสมมาตรรอบจุดกำเนิด"}, {"n": 8, "ch": 1, "type": "calc", "diff": "mid", "q": "กำหนด <m>f(x) = x + 2</m> เมื่อ <m>x &lt; 1</m> และ <m>f(x) = 3x<sup>2</sup></m> เมื่อ <m>x ≥ 1</m><br>จงหา <m>f(0), f(1), f(2)</m>", "hint": "ดูก่อนว่าแต่ละค่าตกอยู่ในช่วงไหน แล้วค่อยเลือกสูตร", "ans": "<m>f(0)</m>: 0 &lt; 1 ใช้สูตรบน → <m>0 + 2 = 2</m><br><m>f(1)</m>: 1 ≥ 1 ใช้สูตรล่าง → <m>3(1) = 3</m><br><m>f(2)</m>: ใช้สูตรล่าง → <m>3(4) = 12</m>"}, {"n": 9, "ch": 1, "type": "calc", "diff": "mid", "q": "จงแก้สมการ <m>2<sup>(2x−1)</sup> = 32</m>", "hint": "เขียน 32 ให้อยู่ในรูปเลขยกกำลังฐาน 2", "ans": "<m>2<sup>(2x−1)</sup> = 2<sup>5</sup></m> → <m>2x − 1 = 5</m> → <m>x = 3</m>"}, {"n": 10, "ch": 1, "type": "calc", "diff": "mid", "q": "จงแก้สมการ <m>log<sub>3</sub>(x+1) + log<sub>3</sub>(x−1) = 1</m>", "hint": "รวมล็อกสองตัวเป็นตัวเดียวด้วยสมบัติ log A + log B = log(AB) แล้วอย่าลืมตรวจคำตอบ", "ans": "<m>log<sub>3</sub>[(x+1)(x−1)] = 1</m> → <m>x<sup>2</sup> − 1 = 3</m> → <m>x<sup>2</sup> = 4</m> → <m>x = ±2</m><br>ตรวจ: <m>x = −2</m> ทำให้ <m>log<sub>3</sub>(−1)</m> ซึ่งไม่นิยาม ตัดทิ้ง<br>คำตอบเดียวคือ <m>x = 2</m>"}, {"n": 11, "ch": 1, "type": "calc", "diff": "hard", "q": "จงหาโดเมนของ <m>f(x) = √(9 − x<sup>2</sup>) / (x − 1)</m>", "hint": "มีสองเงื่อนไขที่ต้องพอใจพร้อมกัน: ในรากต้องไม่ติดลบ และตัวส่วนต้องไม่เป็นศูนย์", "ans": "เงื่อนไข 1: <m>9 − x<sup>2</sup> ≥ 0</m> → <m>−3 ≤ x ≤ 3</m><br>เงื่อนไข 2: <m>x ≠ 1</m><br>โดเมน: <m>[−3, 1) ∪ (1, 3]</m>"}, {"n": 12, "ch": 1, "type": "calc", "diff": "hard", "q": "กำหนด <m>f(x) = 1/(1 − x)</m> จงหา <m>f(f(f(x)))</m>", "hint": "ทำทีละชั้น หา f(f(x)) ให้เสร็จก่อน แล้วค่อยใส่เข้า f อีกรอบ ผลลัพธ์จะน่าประหลาดใจ", "ans": "<m>f(f(x)) = 1/(1 − 1/(1−x)) = (1−x)/(−x) = (x−1)/x</m><br><m>f(f(f(x))) = 1/(1 − (x−1)/x) = 1/(1/x) = x</m><br>ได้ <m>x</m> พอดี ฟังก์ชันนี้วนกลับที่เดิมทุก 3 รอบ"}, {"n": 13, "ch": 1, "type": "word", "diff": "mid", "q": "ถังเก็บน้ำทรงกระบอกมีรัศมีฐาน 2 เมตร จงเขียนปริมาตรน้ำ <m>V</m> เป็นฟังก์ชันของระดับน้ำ <m>h</m> เมตร และหาปริมาตรเมื่อน้ำสูง 3.5 เมตร", "hint": "ปริมาตรทรงกระบอก = พื้นที่ฐาน × ความสูง โดยรัศมีคงที่ ตัวแปรมีแค่ h", "ans": "<m>V(h) = πr<sup>2</sup>h = π(2)<sup>2</sup>h = 4πh</m> ลูกบาศก์เมตร<br>เมื่อ <m>h = 3.5</m>: <m>V = 14π ≈ 43.98 m<sup>3</sup></m>"}, {"n": 14, "ch": 1, "type": "word", "diff": "mid", "q": "ค่าไฟฟ้าคิดแบบขั้นบันได: 100 หน่วยแรกหน่วยละ 3 บาท ส่วนที่เกิน 100 หน่วยคิดหน่วยละ 4.50 บาท จงเขียนฟังก์ชันค่าไฟ <m>C(x)</m> เมื่อใช้ไฟ <m>x</m> หน่วย และหาค่าไฟเมื่อใช้ 250 หน่วย", "hint": "ต้องเขียนเป็นฟังก์ชันแบบช่วง ช่วงที่สองอย่าลืมบวกค่าไฟ 100 หน่วยแรกเข้าไปด้วย", "ans": "<m>C(x) = 3x</m> เมื่อ <m>0 ≤ x ≤ 100</m><br><m>C(x) = 300 + 4.5(x − 100)</m> เมื่อ <m>x &gt; 100</m><br>ที่ <m>x = 250</m>: <m>C = 300 + 4.5(150) = 975</m> บาท"}, {"n": 15, "ch": 1, "type": "word", "diff": "hard", "q": "แผ่นสังกะสีขนาด 40 × 25 ซม. ตัดมุมทั้งสี่ออกเป็นรูปสี่เหลี่ยมจัตุรัสด้านยาว <m>x</m> ซม. แล้วพับขึ้นเป็นกล่องไม่มีฝา จงเขียนปริมาตร <m>V(x)</m> และระบุโดเมนที่สมเหตุสมผล", "hint": "หลังตัดมุมและพับขึ้น ความสูงกล่องคือ x ส่วนด้านกว้างยาวหายไปข้างละ x จึงหายไปทั้งหมด 2x", "ans": "<m>V(x) = x(40 − 2x)(25 − 2x)</m> ลูกบาศก์เซนติเมตร<br>โดเมน: ต้องมี <m>x &gt; 0</m>, <m>40 − 2x &gt; 0</m> และ <m>25 − 2x &gt; 0</m><br>ข้อที่เข้มที่สุดคือ <m>x &lt; 12.5</m> → โดเมน <m>(0, 12.5)</m>"}, {"n": 16, "ch": 2, "type": "calc", "diff": "easy", "q": "จงหา <m>lim<sub>x→2</sub> (x<sup>2</sup> + 3x − 1)</m>", "hint": "พหุนามต่อเนื่องทุกจุด แทนค่าได้เลย", "ans": "<m>= (2)<sup>2</sup> + 3(2) − 1 = 4 + 6 − 1 = 9</m>"}, {"n": 17, "ch": 2, "type": "calc", "diff": "easy", "q": "จงหา <m>lim<sub>x→3</sub> (x<sup>2</sup> − 9)/(x − 3)</m>", "hint": "แทนค่าตรง ๆ ได้ 0/0 ให้แยกตัวประกอบตัวเศษแล้วตัดกับตัวส่วน", "ans": "<m>= lim<sub>x→3</sub> (x−3)(x+3)/(x−3) = lim<sub>x→3</sub> (x+3) = 6</m>"}, {"n": 18, "ch": 2, "type": "calc", "diff": "easy", "q": "จงหา <m>lim<sub>x→2<sup>−</sup></sub></m> และ <m>lim<sub>x→2<sup>+</sup></sub></m> ของ <m>f(x) = |x − 2|/(x − 2)</m> แล้วสรุปว่าลิมิตมีค่าหรือไม่", "hint": "แยกกรณี: เมื่อ x &lt; 2 ค่า |x−2| เท่ากับ −(x−2) ส่วนเมื่อ x &gt; 2 เท่ากับ (x−2)", "ans": "<m>x→2<sup>−</sup></m>: <m>|x−2| = −(x−2)</m> → ลิมิต <m>= −1</m><br><m>x→2<sup>+</sup></m>: <m>|x−2| = x−2</m> → ลิมิต <m>= 1</m><br>ลิมิตซ้ายไม่เท่าลิมิตขวา ดังนั้น <b>ลิมิตไม่มีค่า</b>"}, {"n": 19, "ch": 2, "type": "calc", "diff": "mid", "q": "จงหา <m>lim<sub>x→4</sub> (√x − 2)/(x − 4)</m>", "hint": "คูณทั้งเศษและส่วนด้วยสังยุค (√x + 2)", "ans": "<m>= lim (x − 4)/[(x−4)(√x + 2)] = lim 1/(√x + 2) = 1/4</m>"}, {"n": 20, "ch": 2, "type": "calc", "diff": "mid", "q": "จงหา <m>lim<sub>x→0</sub> sin(5x)/(3x)</m>", "hint": "ใช้ลิมิตพื้นฐาน sin(u)/u → 1 จัดตัวส่วนให้ตรงกับสิ่งที่อยู่ในไซน์ก่อน", "ans": "<m>= lim (5/3)·sin(5x)/(5x) = (5/3)(1) = 5/3</m>"}, {"n": 21, "ch": 2, "type": "calc", "diff": "mid", "q": "จงหา <m>lim<sub>x→0</sub> (1 − cos x)/x<sup>2</sup></m>", "hint": "คูณสังยุค (1 + cos x) แล้วใช้เอกลักษณ์ 1 − cos²x = sin²x", "ans": "<m>= lim (1 − cos<sup>2</sup>x)/[x<sup>2</sup>(1 + cos x)] = lim sin<sup>2</sup>x/[x<sup>2</sup>(1+cos x)]</m><br><m>= (1)<sup>2</sup>·1/(1+1) = 1/2</m>"}, {"n": 22, "ch": 2, "type": "calc", "diff": "mid", "q": "จงหา <m>lim<sub>x→∞</sub> (3x<sup>2</sup> − 2x + 1)/(5x<sup>2</sup> + 7)</m>", "hint": "หารทุกพจน์ด้วยกำลังสูงสุดของตัวส่วน คือ x²", "ans": "<m>= lim (3 − 2/x + 1/x<sup>2</sup>)/(5 + 7/x<sup>2</sup>) = 3/5</m><br>ทางลัด: ดีกรีเท่ากัน ตอบอัตราส่วนสัมประสิทธิ์นำ"}, {"n": 23, "ch": 2, "type": "calc", "diff": "mid", "q": "จงหา <m>lim<sub>x→∞</sub> (2x<sup>3</sup> + x)/(x<sup>4</sup> − 3)</m>", "hint": "เทียบดีกรีของตัวเศษกับตัวส่วน", "ans": "ดีกรีตัวส่วน (4) สูงกว่าตัวเศษ (3) → ลิมิตเป็น <m>0</m>"}, {"n": 24, "ch": 2, "type": "calc", "diff": "mid", "q": "จงหา <m>lim<sub>x→0</sub> (√(x+9) − 3)/x</m>", "hint": "คูณสังยุค (√(x+9) + 3)", "ans": "<m>= lim (x + 9 − 9)/[x(√(x+9)+3)] = lim 1/(√(x+9)+3) = 1/6</m>"}, {"n": 25, "ch": 2, "type": "calc", "diff": "mid", "q": "จงหา <m>lim<sub>x→1</sub> (x<sup>3</sup> − 1)/(x<sup>2</sup> − 1)</m>", "hint": "ทั้งเศษและส่วนมีตัวประกอบ (x − 1) จำสูตร a³ − b³ ให้ได้", "ans": "<m>= lim (x−1)(x<sup>2</sup>+x+1)/[(x−1)(x+1)] = (1+1+1)/(1+1) = 3/2</m>"}, {"n": 26, "ch": 2, "type": "calc", "diff": "mid", "q": "จงหาค่า <m>k</m> ที่ทำให้ <m>f</m> ต่อเนื่องที่ <m>x = 2</m><br>โดย <m>f(x) = (x<sup>2</sup> − 4)/(x − 2)</m> เมื่อ <m>x ≠ 2</m> และ <m>f(2) = k</m>", "hint": "ความต่อเนื่องต้องการให้ค่าลิมิตเท่ากับค่าฟังก์ชันที่จุดนั้นพอดี", "ans": "<m>lim<sub>x→2</sub> (x−2)(x+2)/(x−2) = 4</m><br>ต้องให้ <m>k = 4</m>"}, {"n": 27, "ch": 2, "type": "calc", "diff": "mid", "q": "จงหาเส้นกำกับแนวตั้งและแนวนอนของ <m>f(x) = (2x + 1)/(x − 3)</m>", "hint": "แนวตั้งมาจากจุดที่ตัวส่วนเป็นศูนย์ แนวนอนมาจากลิมิตเมื่อ x → ±∞", "ans": "แนวตั้ง: <m>x − 3 = 0</m> → <m>x = 3</m><br>แนวนอน: <m>lim<sub>x→±∞</sub> (2x+1)/(x−3) = 2</m> → <m>y = 2</m>"}, {"n": 28, "ch": 2, "type": "calc", "diff": "hard", "q": "จงหา <m>lim<sub>x→∞</sub> (√(x<sup>2</sup> + 3x) − x)</m>", "hint": "รูปแบบ ∞ − ∞ ใช้ไม่ได้ ต้องคูณสังยุคเพื่อเปลี่ยนเป็นเศษส่วนก่อน", "ans": "<m>= lim (x<sup>2</sup>+3x−x<sup>2</sup>)/(√(x<sup>2</sup>+3x) + x) = lim 3x/(√(x<sup>2</sup>+3x) + x)</m><br>หารด้วย x: <m>= lim 3/(√(1 + 3/x) + 1) = 3/2</m>"}, {"n": 29, "ch": 2, "type": "calc", "diff": "hard", "q": "จงหา <m>lim<sub>x→0</sub> tan(2x)/sin(5x)</m>", "hint": "เขียน tan เป็น sin/cos แล้วจัดให้แต่ละก้อนอยู่ในรูป sin(u)/u", "ans": "<m>= lim [sin2x/(cos2x)]·(1/sin5x)</m><br><m>= lim (sin2x/2x)·(5x/sin5x)·(2x/5x)·(1/cos2x)</m><br><m>= (1)(1)(2/5)(1) = 2/5</m>"}, {"n": 30, "ch": 2, "type": "calc", "diff": "hard", "q": "จงหา <m>lim<sub>x→0</sub> (√(1+x) − √(1−x))/x</m>", "hint": "คูณสังยุคของตัวเศษ ผลต่างของรากจะกลายเป็นผลต่างของสิ่งที่อยู่ในราก", "ans": "<m>= lim [(1+x) − (1−x)]/[x(√(1+x) + √(1−x))]</m><br><m>= lim 2x/[x(√(1+x)+√(1−x))] = 2/(1+1) = 1</m>"}, {"n": 31, "ch": 2, "type": "calc", "diff": "hard", "q": "กำหนด <m>f(x) = x<sup>2</sup> + 1</m> เมื่อ <m>x ≤ 1</m>, <m>f(x) = ax + b</m> เมื่อ <m>1 &lt; x &lt; 3</m>, และ <m>f(x) = 3x − 2</m> เมื่อ <m>x ≥ 3</m><br>จงหา <m>a</m> และ <m>b</m> ที่ทำให้ <m>f</m> ต่อเนื่องทุกจุด", "hint": "ต่อเนื่องที่รอยต่อแปลว่าค่าจากทั้งสองฝั่งต้องเท่ากัน จะได้สมการสองสมการสองตัวแปร", "ans": "ที่ <m>x = 1</m>: <m>1 + 1 = a + b</m> → <m>a + b = 2</m><br>ที่ <m>x = 3</m>: <m>3a + b = 9 − 2 = 7</m><br>ลบกัน: <m>2a = 5</m> → <m>a = 5/2</m>, <m>b = −1/2</m>"}, {"n": 32, "ch": 2, "type": "word", "diff": "mid", "q": "ความเข้มข้นของยาในกระแสเลือดคือ <m>C(t) = 5t/(t<sup>2</sup> + 1)</m> มก./ลิตร เมื่อ <m>t</m> คือเวลาเป็นชั่วโมง จงหา <m>lim<sub>t→∞</sub> C(t)</m> และแปลความหมายเชิงกายภาพ", "hint": "เทียบดีกรีตัวเศษกับตัวส่วน แล้วคิดว่าตัวเลขนั้นบอกอะไรเกี่ยวกับยาในร่างกาย", "ans": "ดีกรีตัวส่วนสูงกว่า → <m>lim<sub>t→∞</sub> C(t) = 0</m><br>แปลว่าเมื่อเวลาผ่านไปนานพอ ร่างกายขับยาออกจนความเข้มข้นเข้าใกล้ศูนย์"}, {"n": 33, "ch": 2, "type": "word", "diff": "mid", "q": "จำนวนแบคทีเรียในอาหารเลี้ยงเชื้อคือ <m>P(t) = (5000t + 2000)/(t + 4)</m> ตัว จงหาจำนวนแบคทีเรียในระยะยาว", "hint": "หาลิมิตเมื่อ t → ∞ ดีกรีตัวเศษกับตัวส่วนเท่ากัน", "ans": "<m>lim<sub>t→∞</sub> (5000t + 2000)/(t + 4) = 5000</m> ตัว<br>ประชากรเข้าสู่ระดับอิ่มตัวที่ 5000 ตัว ไม่โตต่อไปเรื่อย ๆ"}, {"n": 34, "ch": 2, "type": "word", "diff": "mid", "q": "ต้นทุนเฉลี่ยต่อชิ้นในการผลิตสินค้า <m>x</m> ชิ้นคือ <m>C̄(x) = (2000 + 15x)/x</m> บาท จงหา <m>lim<sub>x→∞</sub> C̄(x)</m> และอธิบายความหมายทางวิศวกรรม", "hint": "ลองแยกเศษส่วนออกเป็นสองก้อนก่อน แล้วดูว่าก้อนไหนหายไป", "ans": "<m>C̄(x) = 2000/x + 15</m> → <m>lim<sub>x→∞</sub> C̄(x) = 15</m> บาท/ชิ้น<br>ต้นทุนคงที่ 2000 บาทถูกเฉลี่ยจนแทบไม่มีผล เหลือแต่ต้นทุนผันแปร นี่คือหลักการประหยัดต่อขนาด"}, {"n": 35, "ch": 2, "type": "word", "diff": "hard", "q": "จงใช้ทฤษฎีบทค่าระหว่างกลาง (IVT) แสดงว่าสมการ <m>x<sup>3</sup> − 4x + 1 = 0</m> มีรากอย่างน้อยหนึ่งรากในช่วง <m>(0, 1)</m>", "hint": "ตรวจสามอย่าง: ฟังก์ชันต่อเนื่องไหม ค่าที่ปลายช่วงทั้งสองเป็นเท่าไร เครื่องหมายต่างกันหรือเปล่า", "ans": "ให้ <m>f(x) = x<sup>3</sup> − 4x + 1</m> เป็นพหุนาม จึงต่อเนื่องบน <m>[0,1]</m><br><m>f(0) = 1 &gt; 0</m> และ <m>f(1) = 1 − 4 + 1 = −2 &lt; 0</m><br>เครื่องหมายเปลี่ยน โดย IVT จึงมี <m>c ∈ (0,1)</m> ที่ <m>f(c) = 0</m>"}, {"n": 36, "ch": 3, "type": "calc", "diff": "easy", "q": "จงหา <m>dy/dx</m> เมื่อ <m>y = 5x<sup>4</sup> − 3x<sup>2</sup> + 7x − 9</m>", "hint": "ใช้กฎกำลัง: อนุพันธ์ของ xⁿ คือ nxⁿ⁻¹ ทำทีละพจน์ ค่าคงที่หายไป", "ans": "<m>dy/dx = 20x<sup>3</sup> − 6x + 7</m>"}, {"n": 37, "ch": 3, "type": "calc", "diff": "easy", "q": "จงหา <m>dy/dx</m> เมื่อ <m>y = 1/x<sup>3</sup> + √x</m>", "hint": "เขียนใหม่เป็นเลขยกกำลังก่อน: 1/x³ = x⁻³ และ √x = x^(1/2)", "ans": "<m>y = x<sup>−3</sup> + x<sup>1/2</sup></m><br><m>dy/dx = −3x<sup>−4</sup> + (1/2)x<sup>−1/2</sup> = −3/x<sup>4</sup> + 1/(2√x)</m>"}, {"n": 38, "ch": 3, "type": "calc", "diff": "easy", "q": "จงหา <m>dy/dx</m> เมื่อ <m>y = (2x + 1)(x<sup>2</sup> − 3)</m> โดยใช้กฎผลคูณ", "hint": "กฎผลคูณ: (uv)′ = u′v + uv′ ลองกระจายเช็คคำตอบดูก็ได้", "ans": "<m>= 2(x<sup>2</sup>−3) + (2x+1)(2x) = 2x<sup>2</sup> − 6 + 4x<sup>2</sup> + 2x</m><br><m>= 6x<sup>2</sup> + 2x − 6</m>"}, {"n": 39, "ch": 3, "type": "calc", "diff": "easy", "q": "จงหา <m>dy/dx</m> เมื่อ <m>y = sin(3x)</m>", "hint": "กฎลูกโซ่: อนุพันธ์ของข้างนอก คูณอนุพันธ์ของข้างใน", "ans": "<m>dy/dx = 3cos(3x)</m>"}, {"n": 40, "ch": 3, "type": "calc", "diff": "mid", "q": "จงหา <m>f′(x)</m> ของ <m>f(x) = x<sup>2</sup> + 3x</m> โดยใช้<b>นิยามของอนุพันธ์</b>", "hint": "นิยาม: f′(x) = lim(h→0) [f(x+h) − f(x)]/h กระจาย (x+h)² ให้ครบก่อน", "ans": "<m>f(x+h) − f(x) = (x+h)<sup>2</sup> + 3(x+h) − x<sup>2</sup> − 3x</m><br><m>= 2xh + h<sup>2</sup> + 3h = h(2x + h + 3)</m><br><m>f′(x) = lim<sub>h→0</sub> (2x + h + 3) = 2x + 3</m>"}, {"n": 41, "ch": 3, "type": "calc", "diff": "mid", "q": "จงหา <m>f′(x)</m> ของ <m>f(x) = 1/x</m> โดยใช้<b>นิยามของอนุพันธ์</b>", "hint": "ลบเศษส่วนสองก้อนโดยทำส่วนร่วมก่อน แล้ว h จะตัดกันได้", "ans": "<m>[1/(x+h) − 1/x]/h = [x − (x+h)]/[hx(x+h)] = −h/[hx(x+h)]</m><br><m>= −1/[x(x+h)]</m><br><m>f′(x) = lim<sub>h→0</sub> −1/[x(x+h)] = −1/x<sup>2</sup></m>"}, {"n": 42, "ch": 3, "type": "calc", "diff": "mid", "q": "จงหา <m>dy/dx</m> เมื่อ <m>y = (3x − 1)/(x<sup>2</sup> + 2)</m>", "hint": "กฎผลหาร: (u/v)′ = (u′v − uv′)/v²  ระวังลำดับของการลบ", "ans": "<m>= [3(x<sup>2</sup>+2) − (3x−1)(2x)]/(x<sup>2</sup>+2)<sup>2</sup></m><br><m>= (3x<sup>2</sup> + 6 − 6x<sup>2</sup> + 2x)/(x<sup>2</sup>+2)<sup>2</sup></m><br><m>= (−3x<sup>2</sup> + 2x + 6)/(x<sup>2</sup>+2)<sup>2</sup></m>"}, {"n": 43, "ch": 3, "type": "calc", "diff": "mid", "q": "จงหา <m>dy/dx</m> เมื่อ <m>y = (x<sup>3</sup> − 2x)<sup>5</sup></m>", "hint": "กฎลูกโซ่ ปล่อยวงเล็บไว้อย่างนั้น อย่ากระจาย", "ans": "<m>dy/dx = 5(x<sup>3</sup> − 2x)<sup>4</sup>·(3x<sup>2</sup> − 2)</m>"}, {"n": 44, "ch": 3, "type": "calc", "diff": "mid", "q": "จงหา <m>dy/dx</m> เมื่อ <m>y = √(4x<sup>2</sup> + 1)</m>", "hint": "เขียนเป็น (4x²+1)^(1/2) ก่อนแล้วใช้กฎลูกโซ่", "ans": "<m>dy/dx = (1/2)(4x<sup>2</sup>+1)<sup>−1/2</sup>·(8x) = 4x/√(4x<sup>2</sup>+1)</m>"}, {"n": 45, "ch": 3, "type": "calc", "diff": "mid", "q": "จงหา <m>dy/dx</m> เมื่อ <m>y = x<sup>2</sup> cos x</m>", "hint": "กฎผลคูณ และจำว่าอนุพันธ์ของ cos x คือ −sin x", "ans": "<m>dy/dx = 2x cos x + x<sup>2</sup>(−sin x) = 2x cos x − x<sup>2</sup> sin x</m>"}, {"n": 46, "ch": 3, "type": "calc", "diff": "mid", "q": "จงหา <m>dy/dx</m> เมื่อ <m>y = tan(x<sup>2</sup>)</m>", "hint": "อนุพันธ์ของ tan u คือ sec²u · u′", "ans": "<m>dy/dx = sec<sup>2</sup>(x<sup>2</sup>)·(2x) = 2x sec<sup>2</sup>(x<sup>2</sup>)</m>"}, {"n": 47, "ch": 3, "type": "calc", "diff": "mid", "q": "จงหา <m>dy/dx</m> เมื่อ <m>y = e<sup>2x</sup> sin x</m>", "hint": "กฎผลคูณ โดยตัว e^(2x) ต้องใช้กฎลูกโซ่ด้วย", "ans": "<m>dy/dx = 2e<sup>2x</sup> sin x + e<sup>2x</sup> cos x = e<sup>2x</sup>(2 sin x + cos x)</m>"}, {"n": 48, "ch": 3, "type": "calc", "diff": "mid", "q": "จงหา <m>dy/dx</m> เมื่อ <m>y = ln(x<sup>2</sup> + 1)</m>", "hint": "อนุพันธ์ของ ln u คือ u′/u", "ans": "<m>dy/dx = 2x/(x<sup>2</sup> + 1)</m>"}, {"n": 49, "ch": 3, "type": "calc", "diff": "mid", "q": "จงหา <m>dy/dx</m> เมื่อ <m>y = e<sup>(−x<sup>2</sup>)</sup></m>", "hint": "กฎลูกโซ่ อนุพันธ์ของข้างในคือ −2x", "ans": "<m>dy/dx = −2x·e<sup>(−x<sup>2</sup>)</sup></m>"}, {"n": 50, "ch": 3, "type": "calc", "diff": "mid", "q": "จงหา <m>dy/dx</m> เมื่อ <m>x<sup>2</sup> + y<sup>2</sup> = 25</m> (อนุพันธ์โดยปริยาย)", "hint": "ดิฟทั้งสองข้างเทียบกับ x โดยถือว่า y เป็นฟังก์ชันของ x จึงต้องติด dy/dx ทุกครั้งที่ดิฟ y", "ans": "<m>2x + 2y(dy/dx) = 0</m><br><m>dy/dx = −x/y</m>"}, {"n": 51, "ch": 3, "type": "calc", "diff": "mid", "q": "จงหาอนุพันธ์อันดับสอง <m>y″</m> เมื่อ <m>y = x<sup>4</sup> − 3x<sup>3</sup> + 2x</m>", "hint": "ดิฟหนึ่งครั้งได้ y′ แล้วดิฟผลลัพธ์นั้นอีกครั้ง", "ans": "<m>y′ = 4x<sup>3</sup> − 9x<sup>2</sup> + 2</m><br><m>y″ = 12x<sup>2</sup> − 18x</m>"}, {"n": 52, "ch": 3, "type": "calc", "diff": "mid", "q": "จงหาสมการเส้นสัมผัสของเส้นโค้ง <m>y = x<sup>3</sup> − 2x</m> ที่จุดซึ่ง <m>x = 2</m>", "hint": "ต้องการสองอย่าง: จุดสัมผัส (แทน x ใน y) และความชัน (แทน x ใน y′)", "ans": "จุด: <m>y(2) = 8 − 4 = 4</m> → จุด <m>(2, 4)</m><br>ความชัน: <m>y′ = 3x<sup>2</sup> − 2</m> → <m>y′(2) = 10</m><br>เส้นสัมผัส: <m>y − 4 = 10(x − 2)</m> → <m>y = 10x − 16</m>"}, {"n": 53, "ch": 3, "type": "calc", "diff": "hard", "q": "จงหา <m>dy/dx</m> เมื่อ <m>y = x<sup>x</sup></m>", "hint": "กฎกำลังใช้ไม่ได้เพราะฐานก็เป็นตัวแปร ลอง ln ทั้งสองข้างก่อนแล้วดิฟโดยปริยาย", "ans": "<m>ln y = x ln x</m><br>ดิฟทั้งสองข้าง: <m>(1/y)(dy/dx) = ln x + 1</m><br><m>dy/dx = x<sup>x</sup>(ln x + 1)</m>"}, {"n": 54, "ch": 3, "type": "calc", "diff": "hard", "q": "จงหา <m>dy/dx</m> เมื่อ <m>y = ln[ x<sup>2</sup>√(x−1) / (x+2)<sup>3</sup> ]</m>", "hint": "อย่าดิฟตรง ๆ ให้กระจาย ln ด้วยสมบัติล็อกก่อน จะเหลือแค่ผลบวกลบของ ln ง่าย ๆ", "ans": "<m>y = 2ln x + (1/2)ln(x−1) − 3ln(x+2)</m><br><m>dy/dx = 2/x + 1/[2(x−1)] − 3/(x+2)</m>"}, {"n": 55, "ch": 3, "type": "calc", "diff": "hard", "q": "จงหา <m>dy/dx</m> เมื่อ <m>x<sup>3</sup> + y<sup>3</sup> = 6xy</m> (โฟเลียมของเดการ์ต)", "hint": "ฝั่งขวาต้องใช้กฎผลคูณด้วย แล้วรวบพจน์ที่มี dy/dx ไว้ข้างเดียวกัน", "ans": "<m>3x<sup>2</sup> + 3y<sup>2</sup>(dy/dx) = 6y + 6x(dy/dx)</m><br><m>(3y<sup>2</sup> − 6x)(dy/dx) = 6y − 3x<sup>2</sup></m><br><m>dy/dx = (2y − x<sup>2</sup>)/(y<sup>2</sup> − 2x)</m>"}, {"n": 56, "ch": 3, "type": "calc", "diff": "hard", "q": "จงหา <m>dy/dx</m> เมื่อ <m>y = arctan(3x)</m>", "hint": "สูตร: อนุพันธ์ของ arctan u คือ u′/(1 + u²)", "ans": "<m>dy/dx = 3/(1 + 9x<sup>2</sup>)</m>"}, {"n": 57, "ch": 3, "type": "word", "diff": "mid", "q": "อนุภาคเคลื่อนที่ตามสมการ <m>s(t) = t<sup>3</sup> − 6t<sup>2</sup> + 9t</m> เมตร จงหาความเร็วและความเร่งที่ <m>t = 2</m> วินาที และอธิบายว่าอนุภาคกำลังทำอะไร", "hint": "ความเร็วคืออนุพันธ์อันดับหนึ่งของระยะ ความเร่งคืออนุพันธ์อันดับสอง เครื่องหมายลบบอกทิศ", "ans": "<m>v(t) = 3t<sup>2</sup> − 12t + 9</m> → <m>v(2) = 12 − 24 + 9 = −3</m> m/s<br><m>a(t) = 6t − 12</m> → <m>a(2) = 0</m> m/s<sup>2</sup><br>ที่ <m>t = 2</m> อนุภาคกำลังเคลื่อนที่ถอยหลังด้วยอัตราคงที่ชั่วขณะ (ความเร่งเป็นศูนย์พอดี)"}, {"n": 58, "ch": 3, "type": "word", "diff": "mid", "q": "ประจุไฟฟ้าที่ไหลผ่านหน้าตัดตัวนำคือ <m>q(t) = 2t<sup>3</sup> − t<sup>2</sup></m> คูลอมบ์ จงหากระแสไฟฟ้าที่เวลา <m>t = 3</m> วินาที", "hint": "กระแสไฟฟ้าคืออัตราการเปลี่ยนแปลงของประจุเทียบกับเวลา นั่นคือ i = dq/dt", "ans": "<m>i(t) = dq/dt = 6t<sup>2</sup> − 2t</m><br><m>i(3) = 54 − 6 = 48</m> แอมแปร์"}, {"n": 59, "ch": 3, "type": "word", "diff": "hard", "q": "อุณหภูมิตามความยาวแท่งโลหะคือ <m>T(x) = 100e<sup>(−0.05x)</sup></m> องศาเซลเซียส เมื่อ <m>x</m> คือระยะจากปลายร้อนเป็นเซนติเมตร จงหาอัตราการเปลี่ยนแปลงอุณหภูมิที่ <m>x = 10</m> ซม.", "hint": "หา T′(x) ด้วยกฎลูกโซ่ แล้วแทน x = 10 ค่าที่ได้เป็นลบเพราะอุณหภูมิลดลง", "ans": "<m>T′(x) = 100(−0.05)e<sup>(−0.05x)</sup> = −5e<sup>(−0.05x)</sup></m><br><m>T′(10) = −5e<sup>(−0.5)</sup> ≈ −3.03</m> °C/ซม.<br>อุณหภูมิลดลงประมาณ 3.03 องศาต่อทุก 1 ซม. ที่ห่างออกไป"}, {"n": 60, "ch": 4, "type": "calc", "diff": "mid", "q": "จงหาจุดวิกฤต ค่าสูงสุดสัมพัทธ์ และค่าต่ำสุดสัมพัทธ์ของ <m>f(x) = x<sup>3</sup> − 3x<sup>2</sup> − 9x + 5</m>", "hint": "หา f′(x) = 0 เพื่อได้จุดวิกฤต แล้วใช้ f″ ตรวจว่าจุดไหนเป็นสูงสุดหรือต่ำสุด", "ans": "<m>f′(x) = 3x<sup>2</sup> − 6x − 9 = 3(x−3)(x+1) = 0</m> → <m>x = −1, 3</m><br><m>f″(x) = 6x − 6</m><br><m>f″(−1) = −12 &lt; 0</m> → สูงสุดสัมพัทธ์ <m>f(−1) = 10</m><br><m>f″(3) = 12 &gt; 0</m> → ต่ำสุดสัมพัทธ์ <m>f(3) = −22</m>"}, {"n": 61, "ch": 4, "type": "calc", "diff": "mid", "q": "จงหาค่าสูงสุดและต่ำสุดสัมบูรณ์ของ <m>f(x) = x<sup>3</sup> − 3x</m> บนช่วงปิด <m>[−2, 3]</m>", "hint": "บนช่วงปิดต้องเทียบสามกลุ่ม: จุดวิกฤตข้างใน และปลายช่วงทั้งสองข้าง", "ans": "<m>f′(x) = 3x<sup>2</sup> − 3 = 0</m> → <m>x = ±1</m><br><m>f(−2) = −2, f(−1) = 2, f(1) = −2, f(3) = 18</m><br>สูงสุดสัมบูรณ์ <m>= 18</m> ที่ <m>x = 3</m><br>ต่ำสุดสัมบูรณ์ <m>= −2</m> ที่ <m>x = −2</m> และ <m>x = 1</m>"}, {"n": 62, "ch": 4, "type": "calc", "diff": "mid", "q": "จงหาช่วงที่กราฟ <m>f(x) = x<sup>4</sup> − 4x<sup>3</sup></m> เว้าบน เว้าล่าง และหาจุดเปลี่ยนเว้า", "hint": "ความเว้าดูจากเครื่องหมายของ f″ จุดเปลี่ยนเว้าคือจุดที่ f″ เปลี่ยนเครื่องหมาย", "ans": "<m>f″(x) = 12x<sup>2</sup> − 24x = 12x(x − 2)</m><br>เว้าบน: <m>x &lt; 0</m> และ <m>x &gt; 2</m><br>เว้าล่าง: <m>0 &lt; x &lt; 2</m><br>จุดเปลี่ยนเว้า: <m>(0, 0)</m> และ <m>(2, −16)</m>"}, {"n": 63, "ch": 4, "type": "calc", "diff": "mid", "q": "จงใช้กฎของโลปีตาลหา <m>lim<sub>x→0</sub> ln(1+x)/x</m>", "hint": "ตรวจก่อนว่าเป็นรูปแบบ 0/0 จริงไหม แล้วค่อยดิฟเศษและส่วนแยกกัน", "ans": "รูปแบบ <m>0/0</m> → ดิฟเศษและส่วนแยกกัน<br><m>= lim<sub>x→0</sub> [1/(1+x)]/1 = 1</m>"}, {"n": 64, "ch": 4, "type": "calc", "diff": "mid", "q": "จงหาค่า <m>c</m> ตามทฤษฎีบทค่าเฉลี่ย (MVT) ของ <m>f(x) = x<sup>2</sup> − 2x</m> บน <m>[0, 3]</m>", "hint": "MVT บอกว่ามี c ที่ f′(c) เท่ากับความชันของเส้นตรงที่เชื่อมปลายช่วงทั้งสอง", "ans": "ความชันเฉลี่ย <m>= [f(3) − f(0)]/(3 − 0) = (3 − 0)/3 = 1</m><br><m>f′(c) = 2c − 2 = 1</m> → <m>c = 3/2</m>"}, {"n": 65, "ch": 4, "type": "calc", "diff": "hard", "q": "จงใช้กฎของโลปีตาลหา <m>lim<sub>x→0</sub> (e<sup>x</sup> − 1 − x)/x<sup>2</sup></m>", "hint": "ครั้งแรกยังได้ 0/0 อยู่ ต้องใช้กฎซ้ำอีกรอบ", "ans": "รอบแรก: <m>lim (e<sup>x</sup> − 1)/(2x)</m> ยังเป็น <m>0/0</m><br>รอบสอง: <m>lim e<sup>x</sup>/2 = 1/2</m>"}, {"n": 66, "ch": 4, "type": "calc", "diff": "hard", "q": "จงหา <m>lim<sub>x→∞</sub> x·e<sup>(−x)</sup></m>", "hint": "รูปแบบ ∞·0 ใช้กฎโลปีตาลตรง ๆ ไม่ได้ ต้องเขียนใหม่เป็น x/eˣ ก่อน", "ans": "<m>= lim<sub>x→∞</sub> x/e<sup>x</sup></m> รูปแบบ <m>∞/∞</m><br><m>= lim<sub>x→∞</sub> 1/e<sup>x</sup> = 0</m>"}, {"n": 67, "ch": 4, "type": "word", "diff": "mid", "q": "ต้นทุนการผลิตสินค้า <m>x</m> ชิ้นคือ <m>C(x) = 0.01x<sup>3</sup> − 0.6x<sup>2</sup> + 13x + 100</m> บาท จงหาต้นทุนหน่วยท้าย (marginal cost) ที่ระดับการผลิต 20 ชิ้น", "hint": "ต้นทุนหน่วยท้ายคืออนุพันธ์ของฟังก์ชันต้นทุน มันประมาณค่าต้นทุนของการผลิตชิ้นถัดไป", "ans": "<m>C′(x) = 0.03x<sup>2</sup> − 1.2x + 13</m><br><m>C′(20) = 12 − 24 + 13 = 1</m> บาท/ชิ้น<br>การผลิตชิ้นที่ 21 จะเพิ่มต้นทุนประมาณ 1 บาท"}, {"n": 68, "ch": 4, "type": "word", "diff": "mid", "q": "โยนวัตถุขึ้นในแนวดิ่ง ความสูงคือ <m>s(t) = 40t − 5t<sup>2</sup></m> เมตร จงหาความสูงสูงสุดและเวลาที่ไปถึงจุดนั้น", "hint": "ที่จุดสูงสุดวัตถุหยุดนิ่งชั่วขณะ นั่นคือความเร็วเป็นศูนย์", "ans": "<m>v(t) = 40 − 10t = 0</m> → <m>t = 4</m> วินาที<br><m>s(4) = 160 − 80 = 80</m> เมตร"}, {"n": 69, "ch": 4, "type": "word", "diff": "hard", "q": "บันไดยาว 5 เมตรพิงกำแพง ปลายล่างถูกดึงออกจากกำแพงด้วยอัตรา 0.6 เมตร/วินาที จงหาอัตราที่ปลายบนเลื่อนลง ขณะที่ปลายล่างห่างกำแพง 3 เมตร", "hint": "วาดรูปแล้วเขียนความสัมพันธ์ x² + y² = 25 จากนั้นดิฟทั้งสองข้างเทียบกับเวลา", "ans": "<m>x<sup>2</sup> + y<sup>2</sup> = 25</m> ดิฟเทียบ <m>t</m>: <m>2x(dx/dt) + 2y(dy/dt) = 0</m><br>เมื่อ <m>x = 3</m> → <m>y = 4</m><br><m>3(0.6) + 4(dy/dt) = 0</m> → <m>dy/dt = −0.45</m> m/s<br>ปลายบนเลื่อนลงด้วยอัตรา 0.45 เมตร/วินาที"}, {"n": 70, "ch": 4, "type": "word", "diff": "hard", "q": "น้ำไหลเข้าถังทรงกรวยคว่ำ (ปลายแหลมลง) รัศมีปาก 3 เมตร สูง 6 เมตร ด้วยอัตรา 2 ลบ.ม./นาที จงหาอัตราที่ระดับน้ำสูงขึ้นเมื่อน้ำลึก 4 เมตร", "hint": "ใช้สามเหลี่ยมคล้ายเขียน r ในรูปของ h ก่อน เพื่อกำจัดตัวแปรออกไปหนึ่งตัว", "ans": "สามเหลี่ยมคล้าย: <m>r/h = 3/6</m> → <m>r = h/2</m><br><m>V = (π/3)r<sup>2</sup>h = (π/3)(h<sup>2</sup>/4)h = πh<sup>3</sup>/12</m><br><m>dV/dt = (πh<sup>2</sup>/4)(dh/dt)</m><br><m>2 = (π·16/4)(dh/dt)</m> → <m>dh/dt = 1/(2π) ≈ 0.159</m> ม./นาที"}, {"n": 71, "ch": 4, "type": "word", "diff": "hard", "q": "สูบอากาศเข้าบอลลูนทรงกลมด้วยอัตรา 100 ลบ.ซม./วินาที จงหาอัตราที่รัศมีเพิ่มขึ้นขณะรัศมีเท่ากับ 5 ซม.", "hint": "V = (4/3)πr³ ดิฟเทียบเวลาแล้วแทนค่าที่โจทย์ให้", "ans": "<m>V = (4/3)πr<sup>3</sup></m> → <m>dV/dt = 4πr<sup>2</sup>(dr/dt)</m><br><m>100 = 4π(25)(dr/dt)</m><br><m>dr/dt = 1/π ≈ 0.318</m> ซม./วินาที"}, {"n": 72, "ch": 4, "type": "word", "diff": "hard", "q": "มีรั้วยาว 200 เมตร ต้องการล้อมคอกสี่เหลี่ยมมุมฉากให้ได้พื้นที่มากที่สุด จงหาขนาดของคอกและพื้นที่นั้น", "hint": "เขียนสมการเงื่อนไข (ความยาวรั้ว) และสมการเป้าหมาย (พื้นที่) แล้วกำจัดตัวแปรให้เหลือตัวเดียว", "ans": "ให้ด้านกว้าง <m>x</m> ยาว <m>y</m>: <m>2x + 2y = 200</m> → <m>y = 100 − x</m><br><m>A(x) = x(100 − x) = 100x − x<sup>2</sup></m><br><m>A′ = 100 − 2x = 0</m> → <m>x = 50</m>, <m>y = 50</m><br>คอกเป็นรูปสี่เหลี่ยมจัตุรัส 50 × 50 ม. พื้นที่ <m>2500</m> ตร.ม."}, {"n": 73, "ch": 4, "type": "word", "diff": "hard", "q": "ต้องการล้อมคอกสี่เหลี่ยมโดยด้านหนึ่งใช้กำแพงเดิมที่มีอยู่แล้ว จึงกั้นรั้วเพียง 3 ด้าน ด้วยรั้วยาว 120 เมตร จงหาพื้นที่มากที่สุดที่ทำได้", "hint": "ระวังว่าด้านที่ขนานกำแพงมีเส้นเดียว ส่วนด้านตั้งฉากมีสองเส้น สมการเงื่อนไขจึงไม่ใช่ 2x + 2y", "ans": "ให้ด้านตั้งฉากกำแพงยาว <m>y</m> (มี 2 เส้น) ด้านขนานยาว <m>x</m> (มี 1 เส้น)<br><m>x + 2y = 120</m> → <m>x = 120 − 2y</m><br><m>A(y) = y(120 − 2y) = 120y − 2y<sup>2</sup></m><br><m>A′ = 120 − 4y = 0</m> → <m>y = 30</m>, <m>x = 60</m><br>พื้นที่มากสุด <m>= 1800</m> ตร.ม."}, {"n": 74, "ch": 4, "type": "word", "diff": "hard", "q": "กล่องฐานสี่เหลี่ยมจัตุรัสไม่มีฝา ต้องมีปริมาตร 32,000 ลบ.ซม. จงหาขนาดที่ใช้วัสดุน้อยที่สุด", "hint": "พื้นที่ผิวคือฐานหนึ่งหน้ากับด้านข้างสี่หน้า ใช้เงื่อนไขปริมาตรกำจัดตัวแปร h ออกไป", "ans": "ให้ฐานยาว <m>x</m> สูง <m>h</m>: <m>x<sup>2</sup>h = 32000</m> → <m>h = 32000/x<sup>2</sup></m><br><m>S = x<sup>2</sup> + 4xh = x<sup>2</sup> + 128000/x</m><br><m>S′ = 2x − 128000/x<sup>2</sup> = 0</m> → <m>x<sup>3</sup> = 64000</m> → <m>x = 40</m><br><m>h = 32000/1600 = 20</m><br>กล่องขนาด <m>40 × 40 × 20</m> ซม."}, {"n": 75, "ch": 4, "type": "word", "diff": "hard", "q": "กระป๋องทรงกระบอกปิดหัวท้าย ความจุ 1000 ลบ.ซม. จงหารัศมีและความสูงที่ใช้โลหะน้อยที่สุด", "hint": "พื้นที่ผิวรวม = 2πr² + 2πrh ใช้ V = πr²h กำจัด h ออกก่อน", "ans": "<m>h = 1000/(πr<sup>2</sup>)</m><br><m>S = 2πr<sup>2</sup> + 2000/r</m><br><m>S′ = 4πr − 2000/r<sup>2</sup> = 0</m> → <m>r<sup>3</sup> = 500/π</m><br><m>r ≈ 5.42</m> ซม. และ <m>h ≈ 10.84</m> ซม.<br>สังเกตว่า <m>h = 2r</m> พอดี ความสูงเท่ากับเส้นผ่านศูนย์กลาง"}, {"n": 76, "ch": 4, "type": "word", "diff": "hard", "q": "จงใช้ค่าประมาณเชิงเส้น (linear approximation) ประมาณค่า <m>√4.02</m>", "hint": "เลือกจุดฐานที่ใกล้และหารากได้ลงตัว คือ x = 4 แล้วใช้ f(x+Δx) ≈ f(x) + f′(x)Δx", "ans": "<m>f(x) = √x</m>, <m>f′(x) = 1/(2√x)</m>, ที่ <m>x = 4</m>: <m>f(4) = 2</m>, <m>f′(4) = 1/4</m><br><m>√4.02 ≈ 2 + (1/4)(0.02) = 2.005</m><br>(ค่าจริง 2.004994 คลาดเคลื่อนน้อยมาก)"}, {"n": 77, "ch": 4, "type": "word", "diff": "mid", "q": "วัดด้านของลูกบาศก์ได้ 10 ซม. โดยมีความคลาดเคลื่อนได้ถึง ±0.1 ซม. จงประมาณความคลาดเคลื่อนสูงสุดของปริมาตรที่คำนวณได้", "hint": "ใช้ดิฟเฟอเรนเชียล dV = (dV/dx)dx โดย dx คือความคลาดเคลื่อนของการวัด", "ans": "<m>V = x<sup>3</sup></m> → <m>dV = 3x<sup>2</sup>dx</m><br><m>dV = 3(100)(0.1) = 30</m> ลบ.ซม.<br>ปริมาตร 1000 ลบ.ซม. อาจคลาดเคลื่อนได้ถึง ±30 ลบ.ซม. หรือประมาณ 3%"}, {"n": 78, "ch": 5, "type": "calc", "diff": "easy", "q": "จงหา <m>∫ (4x<sup>3</sup> − 6x + 5) dx</m>", "hint": "กฎกำลังย้อนกลับ: เพิ่มเลขชี้กำลัง 1 แล้วหารด้วยเลขชี้กำลังใหม่ อย่าลืม + C", "ans": "<m>= x<sup>4</sup> − 3x<sup>2</sup> + 5x + C</m>"}, {"n": 79, "ch": 5, "type": "calc", "diff": "easy", "q": "จงหา <m>∫ (1/x<sup>2</sup> + √x) dx</m>", "hint": "เขียนเป็นเลขยกกำลังก่อน: x⁻² และ x^(1/2)", "ans": "<m>= ∫ (x<sup>−2</sup> + x<sup>1/2</sup>) dx = −x<sup>−1</sup> + (2/3)x<sup>3/2</sup> + C</m><br><m>= −1/x + (2/3)x√x + C</m>"}, {"n": 80, "ch": 5, "type": "calc", "diff": "easy", "q": "จงหา <m>∫ e<sup>3x</sup> dx</m>", "hint": "อนุพันธ์ของ e^(3x) ได้ตัวคูณ 3 ออกมา อินทิเกรตจึงต้องหารด้วย 3", "ans": "<m>= e<sup>3x</sup>/3 + C</m>"}, {"n": 81, "ch": 5, "type": "calc", "diff": "mid", "q": "จงหา <m>∫ (2x + 3)<sup>5</sup> dx</m>", "hint": "แทนค่า u = 2x + 3 แล้ว du = 2dx", "ans": "ให้ <m>u = 2x + 3</m>, <m>du = 2dx</m><br><m>= (1/2)∫u<sup>5</sup>du = u<sup>6</sup>/12 + C = (2x+3)<sup>6</sup>/12 + C</m>"}, {"n": 82, "ch": 5, "type": "calc", "diff": "mid", "q": "จงหา <m>∫ x√(x<sup>2</sup> + 1) dx</m>", "hint": "ให้ u = x² + 1 สังเกตว่า du = 2x dx ซึ่งมี x อยู่แล้วในโจทย์พอดี", "ans": "<m>u = x<sup>2</sup>+1</m>, <m>du = 2x dx</m><br><m>= (1/2)∫√u du = (1/3)u<sup>3/2</sup> + C = (1/3)(x<sup>2</sup>+1)<sup>3/2</sup> + C</m>"}, {"n": 83, "ch": 5, "type": "calc", "diff": "mid", "q": "จงหา <m>∫ sin(4x) dx</m>", "hint": "อินทิกรัลของ sin คือ −cos และต้องหารด้วยสัมประสิทธิ์ของ x", "ans": "<m>= −cos(4x)/4 + C</m>"}, {"n": 84, "ch": 5, "type": "calc", "diff": "mid", "q": "จงหา <m>∫ x/(x<sup>2</sup> + 4) dx</m>", "hint": "ให้ u เป็นตัวส่วน แล้วดูว่า du ตรงกับตัวเศษ (คูณค่าคงที่) หรือไม่", "ans": "<m>u = x<sup>2</sup>+4</m>, <m>du = 2x dx</m><br><m>= (1/2)∫du/u = (1/2)ln(x<sup>2</sup>+4) + C</m>"}, {"n": 85, "ch": 5, "type": "calc", "diff": "mid", "q": "จงหา <m>∫<sub>0</sub><sup>2</sup> (3x<sup>2</sup> − 2x) dx</m>", "hint": "อินทิเกรตให้ได้ปฏิยานุพันธ์ก่อน แล้วแทนขอบบนลบขอบล่าง ไม่ต้องมี +C", "ans": "<m>= [x<sup>3</sup> − x<sup>2</sup>]<sub>0</sub><sup>2</sup> = (8 − 4) − 0 = 4</m>"}, {"n": 86, "ch": 5, "type": "calc", "diff": "mid", "q": "จงหา <m>∫<sub>1</sub><sup>4</sup> (1/√x) dx</m>", "hint": "เขียนเป็น x^(−1/2) ก่อน ปฏิยานุพันธ์คือ 2√x", "ans": "<m>= [2√x]<sub>1</sub><sup>4</sup> = 2(2) − 2(1) = 2</m>"}, {"n": 87, "ch": 5, "type": "calc", "diff": "mid", "q": "จงหา <m>∫<sub>0</sub><sup>π/2</sup> cos x dx</m>", "hint": "ปฏิยานุพันธ์ของ cos คือ sin", "ans": "<m>= [sin x]<sub>0</sub><sup>π/2</sup> = 1 − 0 = 1</m>"}, {"n": 88, "ch": 5, "type": "calc", "diff": "mid", "q": "จงหา <m>∫<sub>0</sub><sup>1</sup> x/(x<sup>2</sup> + 1) dx</m>", "hint": "แทนค่า u = x² + 1 แล้วอย่าลืมเปลี่ยนขอบเขตของการอินทิเกรตด้วย", "ans": "<m>u = x<sup>2</sup>+1</m>: เมื่อ <m>x=0, u=1</m>; <m>x=1, u=2</m><br><m>= (1/2)∫<sub>1</sub><sup>2</sup> du/u = (1/2)[ln u]<sub>1</sub><sup>2</sup> = (1/2)ln 2 ≈ 0.347</m>"}, {"n": 89, "ch": 5, "type": "calc", "diff": "hard", "q": "จงหา <m>∫ x e<sup>x</sup> dx</m>", "hint": "อินทิเกรตทีละส่วน ∫u dv = uv − ∫v du เลือก u = x เพราะดิฟแล้วหายไป", "ans": "<m>u = x</m>, <m>dv = e<sup>x</sup>dx</m> → <m>du = dx</m>, <m>v = e<sup>x</sup></m><br><m>= xe<sup>x</sup> − ∫e<sup>x</sup>dx = xe<sup>x</sup> − e<sup>x</sup> + C</m>"}, {"n": 90, "ch": 5, "type": "calc", "diff": "hard", "q": "จงหา <m>∫ x ln x dx</m>", "hint": "ครั้งนี้เลือก u = ln x เพราะเราไม่รู้วิธีอินทิเกรต ln x โดยตรง แต่ดิฟมันได้", "ans": "<m>u = ln x</m>, <m>dv = x dx</m> → <m>du = dx/x</m>, <m>v = x<sup>2</sup>/2</m><br><m>= (x<sup>2</sup>/2)ln x − ∫(x/2)dx = (x<sup>2</sup>/2)ln x − x<sup>2</sup>/4 + C</m>"}, {"n": 91, "ch": 5, "type": "calc", "diff": "hard", "q": "จงหา <m>∫ x sin x dx</m>", "hint": "อินทิเกรตทีละส่วน ให้ u = x", "ans": "<m>u = x</m>, <m>dv = sin x dx</m> → <m>du = dx</m>, <m>v = −cos x</m><br><m>= −x cos x + ∫cos x dx = −x cos x + sin x + C</m>"}, {"n": 92, "ch": 5, "type": "calc", "diff": "hard", "q": "จงหา <m>∫ ln x dx</m>", "hint": "เทคนิค: มองว่า ln x คูณอยู่กับ 1 แล้วให้ u = ln x, dv = dx", "ans": "<m>u = ln x</m>, <m>dv = dx</m> → <m>du = dx/x</m>, <m>v = x</m><br><m>= x ln x − ∫x·(1/x)dx = x ln x − x + C</m>"}, {"n": 93, "ch": 5, "type": "calc", "diff": "hard", "q": "จงหา <m>∫ sin<sup>2</sup>x dx</m>", "hint": "ใช้เอกลักษณ์ลดกำลัง sin²x = (1 − cos 2x)/2", "ans": "<m>= ∫(1 − cos 2x)/2 dx = x/2 − sin(2x)/4 + C</m>"}, {"n": 94, "ch": 5, "type": "calc", "diff": "hard", "q": "จงหา <m>∫ tan x dx</m>", "hint": "เขียน tan x เป็น sin x/cos x แล้วให้ u = cos x", "ans": "<m>u = cos x</m>, <m>du = −sin x dx</m><br><m>= −∫du/u = −ln|cos x| + C = ln|sec x| + C</m>"}, {"n": 95, "ch": 5, "type": "calc", "diff": "hard", "q": "จงหา <m>∫ 1/(x<sup>2</sup> − 1) dx</m> โดยใช้เศษส่วนย่อย", "hint": "แยก 1/[(x−1)(x+1)] เป็น A/(x−1) + B/(x+1) แล้วหา A, B", "ans": "<m>1/[(x−1)(x+1)] = (1/2)/(x−1) − (1/2)/(x+1)</m><br><m>= (1/2)ln|x−1| − (1/2)ln|x+1| + C</m><br><m>= (1/2)ln|(x−1)/(x+1)| + C</m>"}, {"n": 96, "ch": 5, "type": "calc", "diff": "hard", "q": "จงหา <m>∫ (3x + 5)/[(x − 1)(x + 2)] dx</m>", "hint": "ตั้ง 3x+5 = A(x+2) + B(x−1) แล้วแทน x = 1 และ x = −2 เพื่อหา A, B อย่างรวดเร็ว", "ans": "<m>3x+5 = A(x+2) + B(x−1)</m><br>แทน <m>x=1</m>: <m>8 = 3A</m> → <m>A = 8/3</m><br>แทน <m>x=−2</m>: <m>−1 = −3B</m> → <m>B = 1/3</m><br><m>= (8/3)ln|x−1| + (1/3)ln|x+2| + C</m>"}, {"n": 97, "ch": 5, "type": "calc", "diff": "hard", "q": "จงหา <m>∫ 1/√(9 − x<sup>2</sup>) dx</m>", "hint": "รูปแบบ 1/√(a² − x²) มีสูตรตรง คือ arcsin(x/a)", "ans": "<m>= arcsin(x/3) + C</m>"}, {"n": 98, "ch": 5, "type": "calc", "diff": "hard", "q": "จงหา <m>∫ 1/(x<sup>2</sup> + 9) dx</m>", "hint": "รูปแบบ 1/(x² + a²) ให้ (1/a)arctan(x/a)", "ans": "<m>= (1/3)arctan(x/3) + C</m>"}, {"n": 99, "ch": 5, "type": "word", "diff": "mid", "q": "อนุภาคมีความเร็ว <m>v(t) = 6t<sup>2</sup> − 4t</m> เมตร/วินาที และอยู่ที่ตำแหน่ง <m>s = 5</m> เมตรเมื่อ <m>t = 0</m> จงหา <m>s(t)</m>", "hint": "ตำแหน่งคืออินทิกรัลของความเร็ว ใช้เงื่อนไขที่ t = 0 หาค่า C", "ans": "<m>s(t) = ∫(6t<sup>2</sup> − 4t)dt = 2t<sup>3</sup> − 2t<sup>2</sup> + C</m><br><m>s(0) = C = 5</m><br><m>s(t) = 2t<sup>3</sup> − 2t<sup>2</sup> + 5</m>"}, {"n": 100, "ch": 5, "type": "word", "diff": "mid", "q": "วัตถุถูกยิงขึ้นด้วยความเร็วต้น 20 เมตร/วินาที มีความเร่ง <m>a(t) = −9.8</m> ม./วินาที<sup>2</sup> และเริ่มจากระดับพื้น จงหา <m>s(t)</m>", "hint": "อินทิเกรตความเร่งได้ความเร็ว อินทิเกรตความเร็วได้ตำแหน่ง ใช้เงื่อนไขต้นหาค่าคงที่ทั้งสองรอบ", "ans": "<m>v(t) = ∫(−9.8)dt = −9.8t + C<sub>1</sub></m>, <m>v(0) = 20</m> → <m>C<sub>1</sub> = 20</m><br><m>s(t) = ∫(−9.8t + 20)dt = −4.9t<sup>2</sup> + 20t + C<sub>2</sub></m>, <m>s(0) = 0</m> → <m>C<sub>2</sub> = 0</m><br><m>s(t) = −4.9t<sup>2</sup> + 20t</m>"}, {"n": 101, "ch": 5, "type": "word", "diff": "hard", "q": "น้ำมันรั่วจากถังด้วยอัตรา <m>r(t) = 50e<sup>(−0.2t)</sup></m> ลิตร/ชั่วโมง จงหาปริมาณน้ำมันที่รั่วออกมาทั้งหมดใน 10 ชั่วโมงแรก", "hint": "ปริมาณสะสมคืออินทิกรัลจำกัดเขตของอัตรา ตั้งแต่ 0 ถึง 10", "ans": "<m>∫<sub>0</sub><sup>10</sup> 50e<sup>(−0.2t)</sup>dt = [−250e<sup>(−0.2t)</sup>]<sub>0</sub><sup>10</sup></m><br><m>= −250e<sup>(−2)</sup> + 250 = 250(1 − e<sup>−2</sup>) ≈ 216.17</m> ลิตร"}, {"n": 102, "ch": 6, "type": "calc", "diff": "mid", "q": "จงหาพื้นที่ใต้เส้นโค้ง <m>y = x<sup>2</sup></m> จาก <m>x = 0</m> ถึง <m>x = 3</m>", "hint": "พื้นที่ใต้กราฟที่อยู่เหนือแกน x คืออินทิกรัลจำกัดเขตตรง ๆ", "ans": "<m>∫<sub>0</sub><sup>3</sup> x<sup>2</sup>dx = [x<sup>3</sup>/3]<sub>0</sub><sup>3</sup> = 9</m> ตารางหน่วย"}, {"n": 103, "ch": 6, "type": "calc", "diff": "mid", "q": "จงหาพื้นที่ที่ปิดล้อมด้วย <m>y = x</m> และ <m>y = x<sup>2</sup></m>", "hint": "หาจุดตัดก่อนเพื่อได้ขอบเขต แล้วอินทิเกรต (เส้นบน − เส้นล่าง)", "ans": "จุดตัด: <m>x = x<sup>2</sup></m> → <m>x = 0, 1</m><br>ในช่วงนี้ <m>x &gt; x<sup>2</sup></m><br><m>∫<sub>0</sub><sup>1</sup>(x − x<sup>2</sup>)dx = [x<sup>2</sup>/2 − x<sup>3</sup>/3]<sub>0</sub><sup>1</sup> = 1/2 − 1/3 = 1/6</m>"}, {"n": 104, "ch": 6, "type": "calc", "diff": "mid", "q": "จงหาค่าเฉลี่ยของ <m>f(x) = x<sup>2</sup></m> บนช่วง <m>[0, 3]</m>", "hint": "ค่าเฉลี่ยของฟังก์ชัน = (1/(b−a))∫ f(x)dx", "ans": "<m>= (1/3)∫<sub>0</sub><sup>3</sup>x<sup>2</sup>dx = (1/3)(9) = 3</m>"}, {"n": 105, "ch": 6, "type": "calc", "diff": "mid", "q": "จงหาปริมาตรของรูปทรงที่เกิดจากการหมุนพื้นที่ใต้ <m>y = x<sup>2</sup></m>, <m>0 ≤ x ≤ 2</m> รอบแกน <m>x</m>", "hint": "วิธีจาน (disk): V = π∫y²dx", "ans": "<m>V = π∫<sub>0</sub><sup>2</sup>(x<sup>2</sup>)<sup>2</sup>dx = π∫<sub>0</sub><sup>2</sup>x<sup>4</sup>dx = π[x<sup>5</sup>/5]<sub>0</sub><sup>2</sup> = 32π/5</m> ลูกบาศก์หน่วย"}, {"n": 106, "ch": 6, "type": "calc", "diff": "hard", "q": "จงหาพื้นที่ที่ปิดล้อมด้วย <m>y = x<sup>2</sup></m> และ <m>y = 2x + 3</m>", "hint": "หาจุดตัดจากสมการกำลังสอง แล้วดูว่าเส้นไหนอยู่บนในช่วงนั้น", "ans": "จุดตัด: <m>x<sup>2</sup> = 2x + 3</m> → <m>x<sup>2</sup> − 2x − 3 = 0</m> → <m>x = −1, 3</m><br>เส้นตรงอยู่บน<br><m>∫<sub>−1</sub><sup>3</sup>(2x + 3 − x<sup>2</sup>)dx = [x<sup>2</sup> + 3x − x<sup>3</sup>/3]<sub>−1</sub><sup>3</sup></m><br><m>= 9 − (−5/3) = 32/3</m> ตารางหน่วย"}, {"n": 107, "ch": 6, "type": "calc", "diff": "hard", "q": "จงหาพื้นที่ที่ปิดล้อมด้วย <m>y = √x</m> และ <m>y = x<sup>2</sup></m>", "hint": "จุดตัดอยู่ที่ x = 0 และ x = 1 ในช่วงนั้น √x อยู่เหนือ x²", "ans": "<m>∫<sub>0</sub><sup>1</sup>(√x − x<sup>2</sup>)dx = [(2/3)x<sup>3/2</sup> − x<sup>3</sup>/3]<sub>0</sub><sup>1</sup></m><br><m>= 2/3 − 1/3 = 1/3</m> ตารางหน่วย"}, {"n": 108, "ch": 6, "type": "calc", "diff": "hard", "q": "จงหาปริมาตรของรูปทรงที่เกิดจากการหมุนพื้นที่ใต้ <m>y = √x</m>, <m>0 ≤ x ≤ 4</m> รอบแกน <m>x</m>", "hint": "วิธีจาน y² = x ทำให้อินทิกรัลง่ายมาก", "ans": "<m>V = π∫<sub>0</sub><sup>4</sup>(√x)<sup>2</sup>dx = π∫<sub>0</sub><sup>4</sup>x dx = π[x<sup>2</sup>/2]<sub>0</sub><sup>4</sup> = 8π</m> ลูกบาศก์หน่วย"}, {"n": 109, "ch": 6, "type": "calc", "diff": "hard", "q": "จงหาปริมาตรของรูปทรงที่เกิดจากการหมุนพื้นที่ใต้ <m>y = x<sup>2</sup></m>, <m>0 ≤ x ≤ 2</m> รอบ<b>แกน y</b> ด้วยวิธีเปลือกทรงกระบอก", "hint": "วิธีเปลือก (shell): V = 2π∫ (รัศมี)(ความสูง) dx โดยรัศมีคือ x", "ans": "<m>V = 2π∫<sub>0</sub><sup>2</sup>x·x<sup>2</sup>dx = 2π∫<sub>0</sub><sup>2</sup>x<sup>3</sup>dx = 2π[x<sup>4</sup>/4]<sub>0</sub><sup>2</sup> = 8π</m> ลูกบาศก์หน่วย"}, {"n": 110, "ch": 6, "type": "calc", "diff": "hard", "q": "จงหาความยาวส่วนโค้งของ <m>y = (2/3)x<sup>3/2</sup></m> จาก <m>x = 0</m> ถึง <m>x = 3</m>", "hint": "สูตร L = ∫√(1 + (y′)²)dx ในข้อนี้ (y′)² จะออกมาสวยพอดี", "ans": "<m>y′ = x<sup>1/2</sup></m> → <m>(y′)<sup>2</sup> = x</m><br><m>L = ∫<sub>0</sub><sup>3</sup>√(1 + x)dx = (2/3)[(1+x)<sup>3/2</sup>]<sub>0</sub><sup>3</sup></m><br><m>= (2/3)(8 − 1) = 14/3</m> หน่วย"}, {"n": 111, "ch": 6, "type": "word", "diff": "mid", "q": "สปริงมีค่าคงตัว <m>k = 200</m> N/m จงหางานที่ใช้ในการยืดสปริงจากตำแหน่งสมดุลออกไป 0.3 เมตร", "hint": "กฎของฮุก F = kx และงาน W = ∫F dx แรงไม่คงที่จึงต้องอินทิเกรต", "ans": "<m>W = ∫<sub>0</sub><sup>0.3</sup>200x dx = [100x<sup>2</sup>]<sub>0</sub><sup>0.3</sup></m><br><m>= 100(0.09) = 9</m> จูล"}, {"n": 112, "ch": 6, "type": "word", "diff": "mid", "q": "กระแสไฟฟ้า <m>i(t) = 4sin(2t)</m> แอมแปร์ จงหาประจุที่ไหลผ่านในช่วงเวลา <m>t = 0</m> ถึง <m>t = π/4</m> วินาที", "hint": "ประจุคืออินทิกรัลของกระแสเทียบเวลา เป็นการย้อนกลับของ i = dq/dt", "ans": "<m>q = ∫<sub>0</sub><sup>π/4</sup>4sin(2t)dt = [−2cos(2t)]<sub>0</sub><sup>π/4</sup></m><br><m>= −2cos(π/2) + 2cos(0) = 0 + 2 = 2</m> คูลอมบ์"}, {"n": 113, "ch": 6, "type": "word", "diff": "mid", "q": "อนุภาคมีความเร็ว <m>v(t) = t<sup>2</sup> − 4t</m> เมตร/วินาที จงหา<b>การกระจัด</b>และ<b>ระยะทางที่เคลื่อนที่ได้</b>ในช่วง <m>0 ≤ t ≤ 5</m>", "hint": "การกระจัดคืออินทิกรัลของ v ตรง ๆ แต่ระยะทางต้องอินทิเกรต |v| จึงต้องหาก่อนว่า v เปลี่ยนเครื่องหมายที่ไหน", "ans": "<m>v = 0</m> ที่ <m>t = 0, 4</m> โดย <m>v &lt; 0</m> เมื่อ <m>0 &lt; t &lt; 4</m><br>การกระจัด <m>= ∫<sub>0</sub><sup>5</sup>(t<sup>2</sup>−4t)dt = 125/3 − 50 = −25/3 ≈ −8.33</m> ม.<br>ระยะทาง <m>= ∫<sub>0</sub><sup>4</sup>|v|dt + ∫<sub>4</sub><sup>5</sup>v dt = 32/3 + 7/3 = 13</m> ม."}, {"n": 114, "ch": 6, "type": "word", "diff": "hard", "q": "ถังทรงกระบอกรัศมี 2 เมตร สูง 5 เมตร บรรจุน้ำเต็ม จงหางานที่ใช้สูบน้ำออกทางปากถังทั้งหมด (ρ = 1000 kg/m<sup>3</sup>, g = 9.8 m/s<sup>2</sup>)", "hint": "หั่นน้ำเป็นแผ่นบาง ๆ ที่ความสูง y แต่ละแผ่นต้องยกขึ้นระยะ (5 − y) แล้วอินทิเกรตงานของทุกแผ่น", "ans": "แผ่นน้ำที่ระดับ <m>y</m> หนา <m>dy</m>: ปริมาตร <m>= 4π dy</m>, น้ำหนัก <m>= 1000(9.8)(4π)dy</m><br>ต้องยกขึ้น <m>(5 − y)</m> เมตร<br><m>W = 39200π∫<sub>0</sub><sup>5</sup>(5−y)dy = 39200π[5y − y<sup>2</sup>/2]<sub>0</sub><sup>5</sup></m><br><m>= 39200π(12.5) = 490000π ≈ 1.54×10<sup>6</sup></m> จูล"}, {"n": 115, "ch": 6, "type": "word", "diff": "hard", "q": "แรงดันไฟฟ้าสลับคือ <m>v(t) = 220√2·sin(120πt)</m> โวลต์ จงหาค่า RMS ของแรงดันนี้", "hint": "นิยาม V_rms = √[(1/T)∫₀ᵀ v²dt] โดย T คือคาบ ซึ่งเท่ากับ 2π/(120π) = 1/60 วินาที", "ans": "<m>v<sup>2</sup> = 96800sin<sup>2</sup>(120πt) = 48400[1 − cos(240πt)]</m><br>ค่าเฉลี่ยของ <m>cos</m> ตลอดคาบเป็นศูนย์<br><m>V<sub>rms</sub> = √48400 = 220</m> โวลต์<br>ทั่วไป: ค่า RMS ของไซน์ <m>= A/√2</m>"}, {"n": 116, "ch": 6, "type": "word", "diff": "hard", "q": "จงหาพิกัด <m>x̄</m> ของจุดเซนทรอยด์ของแผ่นบางที่ปิดล้อมด้วย <m>y = x<sup>2</sup></m>, แกน <m>x</m>, และ <m>x = 2</m>", "hint": "สูตร x̄ = (1/A)∫ x·f(x)dx โดยต้องหาพื้นที่ A ก่อน", "ans": "<m>A = ∫<sub>0</sub><sup>2</sup>x<sup>2</sup>dx = 8/3</m><br><m>∫<sub>0</sub><sup>2</sup>x·x<sup>2</sup>dx = [x<sup>4</sup>/4]<sub>0</sub><sup>2</sup> = 4</m><br><m>x̄ = 4/(8/3) = 3/2</m>"}, {"n": 117, "ch": 6, "type": "word", "diff": "hard", "q": "จงตรวจสอบว่าอินทิกรัลไม่ตรงแบบต่อไปนี้ลู่เข้าหรือลู่ออก และหาค่าถ้าลู่เข้า<br>(ก) <m>∫<sub>1</sub><sup>∞</sup> 1/x<sup>2</sup> dx</m>  (ข) <m>∫<sub>1</sub><sup>∞</sup> 1/x dx</m>", "hint": "เปลี่ยนขอบบนเป็นตัวแปร b แล้วหาลิมิตเมื่อ b → ∞ ถ้าลิมิตมีค่าจำกัดคือลู่เข้า", "ans": "(ก) <m>lim<sub>b→∞</sub>[−1/x]<sub>1</sub><sup>b</sup> = lim(−1/b + 1) = 1</m> → <b>ลู่เข้า</b> ค่าเท่ากับ 1<br>(ข) <m>lim<sub>b→∞</sub>[ln x]<sub>1</sub><sup>b</sup> = lim(ln b) = ∞</m> → <b>ลู่ออก</b><br>สองกราฟนี้หน้าตาคล้ายกันมาก แต่ผลต่างกันสิ้นเชิง นี่คือตัวอย่างคลาสสิกของ p-integral"}];
+const CH = {"1": {"t": "ฟังก์ชันและกราฟ", "s": "โดเมน เรนจ์ การประกอบฟังก์ชัน ฟังก์ชันผกผัน"}, "2": {"t": "ลิมิตและความต่อเนื่อง", "s": "รูปแบบยังไม่กำหนด ลิมิตอนันต์ เส้นกำกับ IVT"}, "3": {"t": "อนุพันธ์และกฎการหาอนุพันธ์", "s": "นิยาม กฎผลคูณ ผลหาร ลูกโซ่ อนุพันธ์โดยปริยาย"}, "4": {"t": "การประยุกต์อนุพันธ์", "s": "ค่าสุดขีด ความเว้า โลปีตาล อัตราสัมพัทธ์ ค่าเหมาะที่สุด"}, "5": {"t": "ปริพันธ์และเทคนิคการอินทิเกรต", "s": "การแทนค่า ทีละส่วน เศษส่วนย่อย อินทิกรัลจำกัดเขต"}, "6": {"t": "การประยุกต์ปริพันธ์", "s": "พื้นที่ ปริมาตร ความยาวส่วนโค้ง งาน เซนทรอยด์"}};
+const DIFF = {easy:"ง่าย", mid:"ปานกลาง", hard:"ยาก"};
+const TYPE = {calc:"คำนวณ", word:"โจทย์ปัญหา"};
+let done = new Set(), fCh = 0, fDiff = "all", fType = "all", hideD = false;
+
+/* ---- storage: ใช้ localStorage ของเบราว์เซอร์ (เดิมไฟล์นี้เรียก window.storage ซึ่งมีเฉพาะ
+   ตอนรันเป็น artifact ไม่มีบนเว็บจริง ทำให้ความคืบหน้าหายทุกครั้งที่รีเฟรช) ---- */
+const CALC1_KEY = "calc1-done";
+function save(){
+  try{ localStorage.setItem(CALC1_KEY, JSON.stringify([...done])); }catch(e){}
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(CALC1_KEY);
+    if(raw) done = new Set(JSON.parse(raw));
+  }catch(e){}
+}
+
+/* ---- filter chips ---- */
+function chips(){
+  const ch = document.getElementById("f-ch");
+  ch.innerHTML = '<button class="on" data-v="0">ทั้งหมด</button>' +
+    [1,2,3,4,5,6].map(i=>`<button data-v="${i}">${i}</button>`).join("");
+  ch.onclick = e=>{ if(e.target.tagName!=="BUTTON") return;
+    fCh = +e.target.dataset.v; mark(ch, e.target); render(); };
+
+  const dd = document.getElementById("f-diff");
+  dd.innerHTML = '<button class="on" data-v="all">ทุกระดับ</button>' +
+    Object.entries(DIFF).map(([k,v])=>`<button data-v="${k}">${v}</button>`).join("");
+  dd.onclick = e=>{ if(e.target.tagName!=="BUTTON") return;
+    fDiff = e.target.dataset.v; mark(dd, e.target); render(); };
+
+  const tt = document.getElementById("f-type");
+  tt.innerHTML = '<button class="on" data-v="all">ทั้งสอง</button>' +
+    Object.entries(TYPE).map(([k,v])=>`<button data-v="${k}">${v}</button>`).join("");
+  tt.onclick = e=>{ if(e.target.tagName!=="BUTTON") return;
+    fType = e.target.dataset.v; mark(tt, e.target); render(); };
+}
+function mark(box, btn){ box.querySelectorAll("button").forEach(b=>b.classList.remove("on"));
+  btn.classList.add("on"); }
+
+/* ---- render ---- */
+function visible(){
+  return P.filter(p =>
+    (!fCh || p.ch===fCh) &&
+    (fDiff==="all" || p.diff===fDiff) &&
+    (fType==="all" || p.type===fType) &&
+    (!hideD || !done.has(p.n)));
+}
+function render(){
+  const list = document.getElementById("list"), v = visible();
+  if(!v.length){ list.innerHTML = '<p class="empty">ไม่มีข้อที่ตรงกับตัวกรองนี้ ลองผ่อนเงื่อนไขลง</p>';
+    tally(); return; }
+  let out = "", cur = 0;
+  for(const p of v){
+    if(p.ch !== cur){
+      cur = p.ch;
+      const all = P.filter(q=>q.ch===cur), d = all.filter(q=>done.has(q.n)).length;
+      out += `<section class="chap"><div class="chap-h">
+        <span class="chap-n">บทที่ ${cur}</span><h2>${CH[cur].t}</h2>
+        <em>${d}/${all.length}</em></div>
+        <p class="chap-sub">${CH[cur].s}</p>`;
+    }
+    out += card(p);
+  }
+  list.innerHTML = out + "</section>";
+  tally();
+}
+function card(p){
+  const id = p.n;
+  return `<article class="p${done.has(id)?" done":""}" id="p${id}">
+    <div class="gut">
+      <span class="num">${String(id).padStart(3,"0")}</span>
+      <label class="chk"><input type="checkbox" ${done.has(id)?"checked":""}
+        onchange="toggle(${id},this.checked)" aria-label="ทำข้อ ${id} แล้ว"></label>
+    </div>
+    <div class="body">
+      <div class="tags">
+        <span class="tag t-${p.diff}">${DIFF[p.diff]}</span>
+        <span class="tag t-type">${TYPE[p.type]}</span>
+      </div>
+      <div class="q">${p.q}</div>
+      <div class="acts">
+        <button onclick="flip(${id},'h')" id="bh${id}">คำใบ้</button>
+        <button onclick="flip(${id},'a')" id="ba${id}">เฉลย</button>
+      </div>
+      <div class="reveal hint" id="h${id}" style="display:none">
+        <span class="rl">คำใบ้</span>${p.hint}</div>
+      <div class="reveal ans" id="a${id}" style="display:none">
+        <span class="rl">เฉลย</span>${p.ans}</div>
+    </div></article>`;
+}
+function flip(id, k){
+  const el = document.getElementById(k+id), b = document.getElementById("b"+k+id);
+  const open = el.style.display === "none";
+  el.style.display = open ? "block" : "none";
+  b.classList.toggle("on", open);
+  b.textContent = (k==="h" ? "คำใบ้" : "เฉลย") + (open ? " ▲" : "");
+}
+function toggle(id, on){
+  on ? done.add(id) : done.delete(id);
+  document.getElementById("p"+id).classList.toggle("done", on);
+  if(hideD) render(); else { tally(); chapCounts(); }
+  save();
+}
+function chapCounts(){
+  document.querySelectorAll(".chap").forEach(sec=>{
+    const n = +sec.querySelector(".chap-n").textContent.replace(/\D/g,"");
+    const all = P.filter(q=>q.ch===n), d = all.filter(q=>done.has(q.n)).length;
+    sec.querySelector(".chap-h em").textContent = `${d}/${all.length}`;
+  });
+}
+function tally(){
+  document.getElementById("tally").textContent = `${done.size} / ${P.length}`;
+  document.getElementById("barfill").style.width = (done.size/P.length*100) + "%";
+}
+function closeAll(){
+  document.querySelectorAll(".reveal").forEach(e=>e.style.display="none");
+  document.querySelectorAll('[id^="bh"],[id^="ba"]').forEach(b=>{
+    b.classList.remove("on"); b.textContent = b.id.startsWith("bh") ? "คำใบ้" : "เฉลย"; });
+}
+function hideDone(){
+  hideD = !hideD;
+  const b = document.getElementById("hd");
+  b.classList.toggle("on", hideD);
+  b.textContent = hideD ? "แสดงทุกข้อ" : "ซ่อนข้อที่ทำแล้ว";
+  render();
+}
+function resetAll(){
+  if(!confirm("ล้างเครื่องหมายทุกข้อที่ทำแล้ว?")) return;
+  done.clear(); save(); render();
+}
+load(); chips(); render();
+</script>
+</body>
+</html>
